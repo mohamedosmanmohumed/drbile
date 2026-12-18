@@ -1,0 +1,201 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block extra_head %}
+<!-- Re-injecting premium Tailwind config and Glassmorphism styles -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#2b8dee",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+                borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+            },
+        },
+    }
+</script>
+<style>
+    .glass-card {
+        background: rgba(43, 141, 238, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(43, 141, 238, 0.1);
+    }
+
+    .glow-accent {
+        box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block title %}New Optical Report | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="max-w-4xl mx-auto space-y-8 pb-12">
+    <!-- Header Section -->
+    <div class="flex flex-col gap-6 mb-8">
+        <div class="flex items-center gap-6">
+            <div
+                class="p-4 bg-primary text-white rounded-2xl glow-accent shadow-lg shadow-primary/20 transition-transform hover:scale-110 duration-500">
+                <span class="material-symbols-outlined text-4xl">visibility</span>
+            </div>
+            <div>
+                <h1 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">Optical <span
+                        class="text-primary italic">Report</span></h1>
+                <p class="text-slate-500 dark:text-slate-400 font-medium text-base md:text-lg">Create a new optical prescription report
+            </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="glass-card p-1 md:p-10 rounded-[40px] border-primary/10 overflow-hidden relative shadow-2xl">
+        <!-- Decoration -->
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-primary/5 rounded-full blur-[80px]"></div>
+        <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-primary/5 rounded-full blur-[80px]"></div>
+
+        <form method="post" class="relative z-10 space-y-12">
+            {% csrf_token %}
+
+            <!-- Patient Information -->
+            <section class="space-y-8">
+                <div class="flex items-center gap-3 pb-2 border-b border-primary/10">
+                    <span class="material-symbols-outlined text-primary">person</span>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white uppercase tracking-widest text-sm">
+                        Patient Identification</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Full
+                            Name</label>
+                        <input type="text" name="full_name" required placeholder="John Doe"
+                            class="w-full h-16 rounded-2xl bg-white/10 dark:bg-slate-900/50 border border-primary/20 px-6 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Phone
+                            Number</label>
+                        <input type="text" name="phone_number" required placeholder="61XXXXXXX"
+                            class="w-full h-16 rounded-2xl bg-white/10 dark:bg-slate-900/50 border border-primary/20 px-6 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Eye Measurements -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <!-- Right Eye (OD) -->
+                <section class="space-y-8 p-6 rounded-3xl bg-primary/[0.02] border border-primary/5 shadow-inner">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-xl">visibility</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 dark:text-white italic">Right Eye <span
+                                class="text-primary">(OD)</span></h3>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <label
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Sphere
+                                (SPH)</label>
+                            <input type="number" step="0.01" name="od_sphere" required placeholder="0.00"
+                                class="w-full h-14 rounded-2xl bg-white/20 dark:bg-white/5 border border-primary/10 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Cylinder
+                                (CYL)</label>
+                            <input type="number" step="0.01" name="od_cylinder" placeholder="0.00"
+                                class="w-full h-14 rounded-2xl bg-white/20 dark:bg-white/5 border border-primary/10 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Axis
+                                (°)</label>
+                            <input type="number" name="od_axis" placeholder="180"
+                                class="w-full h-14 rounded-2xl bg-white/20 dark:bg-white/5 border border-primary/10 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5 transition-all">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Left Eye (OS) -->
+                <section class="space-y-8 p-6 rounded-3xl bg-primary/[0.02] border border-primary/5 shadow-inner">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined text-xl">visibility</span>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-900 dark:text-white italic">Left Eye <span
+                                class="text-primary">(OS)</span></h3>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <label
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Sphere
+                                (SPH)</label>
+                            <input type="number" step="0.01" name="os_sphere" required placeholder="0.00"
+                                class="w-full h-14 rounded-2xl bg-white/20 dark:bg-white/5 border border-primary/10 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Cylinder
+                                (CYL)</label>
+                            <input type="number" step="0.01" name="os_cylinder" placeholder="0.00"
+                                class="w-full h-14 rounded-2xl bg-white/20 dark:bg-white/5 border border-primary/10 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5 transition-all">
+                        </div>
+                        <div class="space-y-2">
+                            <label
+                                class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Axis
+                                (°)</label>
+                            <input type="number" name="os_axis" placeholder="180"
+                                class="w-full h-14 rounded-2xl bg-white/20 dark:bg-white/5 border border-primary/10 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary/40 focus:ring-4 focus:ring-primary/5 transition-all">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Additional Measurements -->
+            <section class="space-y-8">
+                <div class="flex items-center gap-3 pb-2 border-b border-primary/10">
+                    <span class="material-symbols-outlined text-primary">straighten</span>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white uppercase tracking-widest text-sm">
+                        Unified Metrics</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-2">
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Add
+                            Power</label>
+                        <input type="number" step="0.01" name="add_power" placeholder="+2.00"
+                            class="w-full h-16 rounded-2xl bg-white/10 dark:bg-slate-900/50 border border-primary/20 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Pupillary
+                            Distance (PD)</label>
+                        <input type="number" step="0.1" name="pd" required placeholder="63.0"
+                            class="w-full h-16 rounded-2xl bg-white/10 dark:bg-slate-900/50 border border-primary/20 px-6 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submission Area -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center gap-6">
+                <button type="submit"
+                    class="w-full sm:flex-1 h-20 bg-primary text-white font-black rounded-3xl hover:bg-primary/90 transition-all text-xl glow-accent shadow-2xl shadow-primary/30 flex items-center justify-center gap-3 group">
+                    <span class="material-symbols-outlined group-hover:rotate-12 transition-transform">bolt</span>
+                    Finalize Report
+                </button>
+                <a href="{% url 'optical_report_list' %}"
+                    class="w-full sm:w-auto px-12 py-6 text-center text-slate-500 font-black hover:text-slate-900 dark:hover:text-white transition-all text-sm uppercase tracking-widest">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

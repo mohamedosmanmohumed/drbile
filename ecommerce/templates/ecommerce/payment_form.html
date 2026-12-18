@@ -1,0 +1,483 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { 
+                extend: { 
+                    colors: { primary: "#2b8dee", backgroundLight: "#f6f7f8", backgroundDark: "#101922" }, 
+                    fontFamily: { display: ["Inter", "sans-serif"] } 
+                } 
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-backgroundLight dark:bg-backgroundDark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+    <div class="min-h-screen flex flex-col lg:flex-row" data-exchange-rate="{{ exchange_rate.rate }}"
+        data-order-id="{{ order.id }}" data-total-amount="{{ order.total_amount }}">
+        
+        <!-- Left Column: Payment Form (40% width) -->
+        <div class="w-full lg:w-2/5 p-6 lg:p-8 border-r border-slate-200 dark:border-slate-700">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-white text-2xl">payments</span>
+                </div>
+                <h1 class="text-2xl font-bold mb-2">Complete Your Payment</h1>
+                <p class="text-slate-500">Choose your payment method and currency</p>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6">
+                <!-- Order Summary -->
+                <div class="mb-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
+                    <h3 class="font-semibold mb-3">Order Summary</h3>
+                    
+                    <!-- Selected Items List -->
+                    <div id="selected-items" class="space-y-2 mb-4">
+                        {% for item in order.items.all %}
+                        <div class="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700 last:border-0" data-item-id="{{ item.id }}">
+                            <div class="flex items-center gap-3 flex-1">
+                                <div class="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded-lg overflow-hidden flex-shrink-0">
+                                    {% if item.product %}
+                                        {% if item.product.thumbnail_image %}
+                                        <img src="{{ item.product.thumbnail_image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                                        {% elif item.product.image_url %}
+                                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                        <div class="w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-primary text-sm">visibility</span>
+                                        </div>
+                                        {% endif %}
+                                    {% elif item.accessory %}
+                                        {% if item.accessory.thumbnail_image %}
+                                        <img src="{{ item.accessory.thumbnail_image.url }}" alt="{{ item.accessory.name }}" class="w-full h-full object-cover">
+                                        {% elif item.accessory.image_url %}
+                                        <img src="{{ item.accessory.image_url }}" alt="{{ item.accessory.name }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                        <div class="w-full h-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                                            <span class="material-symbols-outlined text-primary text-sm">watch</span>
+                                        </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-medium text-sm truncate">
+                                        {% if item.product %}{{ item.product.name }}{% else %}{{ item.accessory.name }}{% endif %}
+                                    </p>
+                                    <p class="text-xs text-slate-500">Qty: {{ item.quantity }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-semibold">${{ item.total_price|floatformat:2 }}</p>
+                                <p class="text-xs text-slate-500">${{ item.unit_price|floatformat:2 }} each</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Total -->
+                    <div class="flex justify-between items-center pt-3 border-t border-slate-200 dark:border-slate-700">
+                        <span class="font-semibold">Total Amount</span>
+                        <span class="text-xl font-bold text-primary">${{ order.total_amount|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <!-- Currency Selection -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Payment Currency</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectCurrency('USD')" 
+                            class="currency-btn px-4 py-3 rounded-xl border-2 transition-all text-center font-medium
+                            {% if order.currency == 'USD' %}border-primary bg-primary/10 text-primary{% else %}border-slate-200 dark:border-slate-700 hover:border-primary/50{% endif %}">
+                            <div class="text-lg">$</div>
+                            <div class="text-xs">USD</div>
+                        </button>
+                        <button type="button" onclick="selectCurrency('SAR')" 
+                            class="currency-btn px-4 py-3 rounded-xl border-2 transition-all text-center font-medium
+                            {% if order.currency == 'SAR' %}border-primary bg-primary/10 text-primary{% else %}border-slate-200 dark:border-slate-700 hover:border-primary/50{% endif %}">
+                            <div class="text-lg">﷼</div>
+                            <div class="text-xs">SAR</div>
+                        </button>
+                        <button type="button" onclick="selectCurrency('YER')" 
+                            class="currency-btn px-4 py-3 rounded-xl border-2 transition-all text-center font-medium
+                            {% if order.currency == 'YER' %}border-primary bg-primary/10 text-primary{% else %}border-slate-200 dark:border-slate-700 hover:border-primary/50{% endif %}">
+                            <div class="text-lg">ر.ي</div>
+                            <div class="text-xs">YER</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="mb-6">
+                    <label for="phone-input" class="block text-sm font-medium mb-2">Phone Number</label>
+                    <input type="tel" id="phone-input" maxlength="9" 
+                        class="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-primary"
+                        placeholder="Enter 9-digit phone number" value="{{ order.phone_number }}">
+                </div>
+
+                <!-- Payment Command -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">Payment Command</label>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4">
+                        <div id="payment-command" class="font-mono text-sm text-slate-700 dark:text-slate-300 min-h-[3rem] flex items-center">
+                            {{ payment_command }}
+                        </div>
+                        <button type="button" onclick="copyPaymentCommand()" 
+                            class="mt-3 w-full px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-colors text-sm font-medium">
+                            <span class="material-symbols-outlined text-lg align-middle">content_copy</span>
+                            Copy Command
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <button type="button" onclick="processPayment()" 
+                        class="flex-1 px-6 py-3 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors font-medium">
+                        <span class="material-symbols-outlined align-middle">send</span>
+                        Send Payment
+                    </button>
+                    <button type="button" onclick="window.history.back()" 
+                        class="px-6 py-3 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <span class="material-symbols-outlined align-middle">arrow_back</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Product Grid (60% width) -->
+        <div class="w-full lg:w-3/5 flex flex-col">
+            <!-- Top Bar: Brand Filters -->
+            <div class="p-6 lg:p-8 border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold">Select Products</h2>
+                    <button type="button" onclick="toggleProductGrid()" 
+                        class="lg:hidden px-3 py-2 bg-primary text-white rounded-lg text-sm">
+                        <span class="material-symbols-outlined align-middle">grid_view</span>
+                    </button>
+                </div>
+                
+                <!-- Horizontal Scrolling Brand Filters -->
+                <div class="overflow-x-auto pb-2">
+                    <div class="flex gap-2 min-w-max">
+                        <button type="button" onclick="filterByBrand('all')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-primary bg-primary text-white">
+                            All Brands
+                        </button>
+                        <button type="button" onclick="filterByBrand('Ray-Ban')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            Ray-Ban
+                        </button>
+                        <button type="button" onclick="filterByBrand('Oakley')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            Oakley
+                        </button>
+                        <button type="button" onclick="filterByBrand('Carrera')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            Carrera
+                        </button>
+                        <button type="button" onclick="filterByBrand('Gucci')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            Gucci
+                        </button>
+                        <button type="button" onclick="filterByBrand('Prada')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            Prada
+                        </button>
+                        <button type="button" onclick="filterByBrand('Versace')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            Versace
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="mt-4">
+                    <div class="relative">
+                        <input type="text" id="product-search" 
+                            class="w-full px-4 py-3 pl-10 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-primary"
+                            placeholder="Search by model code or name...">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="flex-1 p-6 lg:p-8 overflow-hidden">
+                <div id="product-grid" class="h-full overflow-y-auto">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <!-- Products will be loaded here via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Card Template (for JavaScript) -->
+    <template id="product-card-template">
+        <div class="product-card bg-white dark:bg-slate-900/30 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden cursor-pointer transition-all hover:shadow-lg hover:border-primary hover:scale-105 group">
+            <div class="aspect-square relative overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <img src="" alt="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute bottom-2 right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined text-sm">add</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3">
+                <div class="font-bold text-sm text-primary mb-1"></div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mb-2"></div>
+                <div class="text-sm font-semibold"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Product Data as JSON -->
+    <script type="application/json" id="products-data">
+        [
+            {% for item in items %}
+            {
+                "id": {{ item.id }},
+                "name": "{{ item.name|escapejs }}",
+                "brand": "{{ item.brand|escapejs }}",
+                "model": "{{ item.model|escapejs }}",
+                "price": {{ item.current_price|floatformat:2 }},
+                "image": "{% if item.thumbnail_image %}{{ item.thumbnail_image }}{% elif item.image_url %}{{ item.image_url }}{% else %}https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?w=300&h=300&fit=crop{% endif %}",
+                "type": "{{ item.type|escapejs }}",
+                "min_price": {{ item.min_price|floatformat:2 }},
+                "stock_quantity": {{ item.stock_quantity }},
+                "category": "{{ item.category|escapejs }}",
+                "vendor": "{{ item.vendor|escapejs }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    </script>
+
+    <script>
+        // Product data from backend
+        const productsData = document.getElementById('products-data');
+        const products = JSON.parse(productsData.textContent);
+
+        let selectedProducts = [];
+        let currentBrand = 'all';
+
+        // Initialize the product grid
+        function initializeProductGrid() {
+            renderProducts(products);
+        }
+
+        // Render products in the grid
+        function renderProducts(productsToRender) {
+            const grid = document.querySelector('#product-grid .grid');
+            const template = document.getElementById('product-card-template');
+            
+            grid.innerHTML = '';
+            
+            productsToRender.forEach(product => {
+                const card = template.content.cloneNode(true);
+                
+                // Set product data
+                card.querySelector('img').src = product.image;
+                card.querySelector('img').alt = product.name;
+                card.querySelector('.text-primary').textContent = product.brand;
+                card.querySelector('.text-slate-600').textContent = product.model;
+                card.querySelector('.font-semibold').textContent = `$${product.price.toFixed(2)}`;
+                
+                // Add click handler
+                card.querySelector('.product-card').addEventListener('click', () => selectProduct(product));
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter products by brand
+        function filterByBrand(brand) {
+            currentBrand = brand;
+            
+            // Update button styles
+            document.querySelectorAll('.brand-filter-btn').forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary', 'text-white');
+                btn.classList.add('border-slate-200', 'dark:border-slate-700');
+            });
+            
+            event.target.classList.remove('border-slate-200', 'dark:border-slate-700');
+            event.target.classList.add('border-primary', 'bg-primary', 'text-white');
+            
+            // Filter products
+            const filtered = brand === 'all' ? products : products.filter(p => p.brand === brand);
+            renderProducts(filtered);
+        }
+
+        // Search products
+        document.getElementById('product-search').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(searchTerm) || 
+                p.model.toLowerCase().includes(searchTerm) ||
+                p.brand.toLowerCase().includes(searchTerm)
+            );
+            renderProducts(filtered);
+        });
+
+        // Select a product (add to order)
+        function selectProduct(product) {
+            // Add product to selected items
+            selectedProducts.push(product);
+            
+            // Update the order summary (this would typically make an API call)
+            updateOrderSummary();
+            
+            // Show success feedback
+            const card = event.target.closest('.product-card');
+            card.classList.add('ring-2', 'ring-green-500', 'ring-offset-2');
+            
+            setTimeout(() => {
+                card.classList.remove('ring-2', 'ring-green-500', 'ring-offset-2');
+            }, 1000);
+        }
+
+        // Update order summary with selected products
+        function updateOrderSummary() {
+            const selectedItemsContainer = document.getElementById('selected-items');
+            
+            selectedProducts.forEach(product => {
+                const itemHtml = `
+                    <div class="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center gap-3 flex-1">
+                            <div class="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded-lg overflow-hidden flex-shrink-0">
+                                <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="font-medium text-sm truncate">${product.name}</p>
+                                <p class="text-xs text-slate-500">Qty: 1</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-semibold">$${product.price.toFixed(2)}</p>
+                            <p class="text-xs text-slate-500">$${product.price.toFixed(2)} each</p>
+                        </div>
+                    </div>
+                `;
+                selectedItemsContainer.insertAdjacentHTML('beforeend', itemHtml);
+            });
+            
+            // Update total
+            const currentTotal = parseFloat(document.querySelector('[data-total-amount]').dataset.totalAmount);
+            const newTotal = currentTotal + selectedProducts.reduce((sum, p) => sum + p.price, 0);
+            document.querySelector('[data-total-amount]').dataset.totalAmount = newTotal;
+            
+            // Update total display
+            const totalElement = document.querySelector('.text-xl.font-bold.text-primary');
+            if (totalElement) {
+                totalElement.textContent = `$${newTotal.toFixed(2)}`;
+            }
+            
+            // Clear selected products after adding
+            selectedProducts = [];
+        }
+
+        // Toggle product grid on mobile
+        function toggleProductGrid() {
+            const grid = document.querySelector('#product-grid').parentElement.parentElement;
+            grid.classList.toggle('hidden');
+        }
+
+        // Currency selection (existing functionality)
+        function selectCurrency(currency) {
+            document.querySelectorAll('.currency-btn').forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary/10', 'text-primary');
+                btn.classList.add('border-slate-200', 'dark:border-slate-700');
+            });
+            
+            event.target.closest('.currency-btn').classList.remove('border-slate-200', 'dark:border-slate-700');
+            event.target.closest('.currency-btn').classList.add('border-primary', 'bg-primary/10', 'text-primary');
+            
+            // Update payment command with new currency
+            updatePaymentCommand();
+        }
+
+        // Copy payment command (existing functionality)
+        function copyPaymentCommand() {
+            const commandText = document.getElementById('payment-command').textContent;
+            navigator.clipboard.writeText(commandText).then(() => {
+                const btn = event.target.closest('button');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<span class="material-symbols-outlined text-lg align-middle">check</span> Copied!';
+                btn.classList.add('bg-green-100', 'text-green-600');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('bg-green-100', 'text-green-600');
+                }, 2000);
+            });
+        }
+
+        // Process payment (existing functionality)
+        function processPayment() {
+            const phoneNumber = document.getElementById('phone-input').value;
+            
+            if (!phoneNumber || phoneNumber.length !== 9) {
+                alert('Please enter a valid 9-digit phone number');
+                return;
+            }
+
+            // Ensure command is up to date and visible before user taps Auto Dial
+            updatePaymentCommand({ scrollIntoView: true });
+            
+            // Additional payment processing logic here
+        }
+
+        // Update payment command (existing functionality)
+        function updatePaymentCommand(options = {}) {
+            const phoneNumber = document.getElementById('phone-input').value;
+            const currency = document.querySelector('.currency-btn.border-primary')?.textContent.trim().split('\n')[1] || 'USD';
+            const amount = parseFloat(document.querySelector('[data-total-amount]').dataset.totalAmount);
+            const exchangeRate = parseFloat(document.querySelector('[data-exchange-rate]').dataset.exchangeRate);
+            const orderId = document.querySelector('[data-order-id]').dataset.orderId;
+            
+            let convertedAmount = amount;
+            let currencySymbol = '$';
+            
+            if (currency === 'SAR') {
+                convertedAmount = amount * exchangeRate;
+                currencySymbol = '﷼';
+            } else if (currency === 'YER') {
+                convertedAmount = amount * (exchangeRate / 10);
+                currencySymbol = 'ر.ي';
+            }
+            
+            const command = `send ${phoneNumber} ${currencySymbol}${convertedAmount.toFixed(2)} ${orderId}`;
+            document.getElementById('payment-command').textContent = command;
+            
+            if (options.scrollIntoView) {
+                document.getElementById('payment-command').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeProductGrid();
+            updatePaymentCommand();
+        });
+    </script>
+</body>
+</html>

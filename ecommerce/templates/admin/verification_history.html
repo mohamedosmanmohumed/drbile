@@ -1,0 +1,199 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Verification History</h1>
+            <p class="text-slate-500 text-sm mt-1">View all orders you have verified and rejected</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'verification_management' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Verification
+            </a>
+        </div>
+    </header>
+
+    <!-- Verified Orders Section -->
+    <section class="mb-12">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="p-2 bg-green-500/10 rounded-lg">
+                <span class="material-symbols-outlined text-green-500 text-xl">verified</span>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold">Verified Orders</h3>
+                <p class="text-xs text-slate-500">Orders you have approved for processing</p>
+            </div>
+            {% if verified_orders %}
+            <span class="ml-auto bg-green-500 text-white text-xs font-black px-3 py-1 rounded-full">
+                {{ verified_orders.count }} verified
+            </span>
+            {% endif %}
+        </div>
+
+        {% if verified_orders %}
+        <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Order Number</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Customer</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Items</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Total Amount</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Verified</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for verification in verified_orders %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4 font-black text-primary text-sm">#{{ verification.order.order_number }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-900 dark:text-white">
+                                {% if verification.order.guest_fullname %}
+                                    {{ verification.order.guest_fullname }}<br>
+                                    <span class="text-xs text-slate-500">{{ verification.order.guest_email }}</span>
+                                {% elif verification.order.user %}
+                                    {{ verification.order.user.username }}<br>
+                                    <span class="text-xs text-slate-500">{{ verification.order.user.email }}</span>
+                                {% else %}
+                                    Guest
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-900 dark:text-white">
+                                {% for item in verification.order.items.all %}
+                                    <div class="flex items-center gap-1 text-xs mb-1">
+                                        {% if item.product %}
+                                            <span class="material-symbols-outlined text-primary text-[12px]">visibility</span>
+                                            {{ item.product.name }}
+                                            <span class="text-slate-500">({{ item.quantity }})</span>
+                                        {% elif item.accessory %}
+                                            <span class="material-symbols-outlined text-green-600 text-[12px]">settings</span>
+                                            {{ item.accessory.name }}
+                                            <span class="text-slate-500">({{ item.quantity }})</span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </td>
+                            <td class="px-6 py-4 font-black text-primary text-right text-sm">{{ verification.order.get_display_amount }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-500">{{ verification.verified_at|date:"M d, Y H:i" }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'order_detail' verification.order.id %}"
+                                       class="inline-flex items-center gap-1 px-3 py-2 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary/90 transition-all"
+                                       target="_blank">
+                                        <span class="material-symbols-outlined text-[14px]">visibility</span>
+                                        View Details
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="py-16 bg-slate-50 dark:bg-slate-900/20 rounded-2xl border-2 border-dashed border-primary/10 text-center">
+            <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-slate-400 text-3xl">verified</span>
+            </div>
+            <p class="text-slate-500 font-medium">No verified orders yet</p>
+            <p class="text-slate-400 text-xs mt-1">Orders you verify will appear here</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Rejected Orders Section -->
+    {% if rejected_orders %}
+    <section>
+        <div class="flex items-center gap-3 mb-6">
+            <div class="p-2 bg-red-500/10 rounded-lg">
+                <span class="material-symbols-outlined text-red-500 text-xl">cancel</span>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold">Rejected Orders</h3>
+                <p class="text-xs text-slate-500">Orders you have rejected</p>
+            </div>
+            <span class="ml-auto bg-red-500 text-white text-xs font-black px-3 py-1 rounded-full">
+                {{ rejected_orders.count }} rejected
+            </span>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Order Number</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Customer</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Items</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Total Amount</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Rejected</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Reason</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for verification in rejected_orders %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4 font-black text-red-600 text-sm">#{{ verification.order.order_number }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-900 dark:text-white">
+                                {% if verification.order.guest_fullname %}
+                                    {{ verification.order.guest_fullname }}<br>
+                                    <span class="text-xs text-slate-500">{{ verification.order.guest_email }}</span>
+                                {% elif verification.order.user %}
+                                    {{ verification.order.user.username }}<br>
+                                    <span class="text-xs text-slate-500">{{ verification.order.user.email }}</span>
+                                {% else %}
+                                    Guest
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-900 dark:text-white">
+                                {% for item in verification.order.items.all %}
+                                    <div class="flex items-center gap-1 text-xs mb-1">
+                                        {% if item.product %}
+                                            <span class="material-symbols-outlined text-primary text-[12px]">visibility</span>
+                                            {{ item.product.name }}
+                                            <span class="text-slate-500">({{ item.quantity }})</span>
+                                        {% elif item.accessory %}
+                                            <span class="material-symbols-outlined text-green-600 text-[12px]">settings</span>
+                                            {{ item.accessory.name }}
+                                            <span class="text-slate-500">({{ item.quantity }})</span>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </td>
+                            <td class="px-6 py-4 font-black text-red-600 text-right text-sm">{{ verification.order.get_display_amount }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-500">{{ verification.verified_at|date:"M d, Y H:i" }}</td>
+                            <td class="px-6 py-4">
+                                {% if verification.notes %}
+                                    <span class="text-xs text-slate-600 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
+                                        {{ verification.notes|truncatechars:50 }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-xs text-slate-400 italic">No reason provided</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'order_detail' verification.order.id %}"
+                                       class="inline-flex items-center gap-1 px-3 py-2 border border-red-200 text-red-600 text-xs font-bold rounded-xl hover:bg-red-50 transition-all"
+                                       target="_blank">
+                                        <span class="material-symbols-outlined text-[14px]">visibility</span>
+                                        View Details
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

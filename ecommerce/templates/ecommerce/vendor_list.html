@@ -1,0 +1,265 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Vendor Management</h1>
+            <p class="text-slate-500 text-sm mt-1">Manage vendor accounts and permissions</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'vendor_create' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all">
+                <span class="material-symbols-outlined">person_add</span>
+                New Vendor
+            </a>
+            <a href="{% url 'dashboard_redirect' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Vendor Stats -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Total Vendors</h3>
+                <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-500">groups</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-blue-600">{{ vendors.count }}</div>
+            <div class="text-sm text-slate-500 mt-1">Vendor accounts</div>
+        </div>
+        
+        <div class="bg-white border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Active Vendors</h3>
+                <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-green-500">check_circle</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-green-600">{{ vendors.count }}</div>
+            <div class="text-sm text-slate-500 mt-1">Currently active</div>
+        </div>
+        
+        <div class="bg-white border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Total Products</h3>
+                <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-500">inventory_2</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-purple-600">
+                {{ total_products }}
+            </div>
+            <div class="text-sm text-slate-500 mt-1">Vendor products</div>
+        </div>
+        
+        <div class="bg-white border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Avg Products</h3>
+                <div class="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-orange-500">bar_chart</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-orange-600">
+                {% if vendors.count > 0 %}
+                    {% widthratio total_products vendors.count 1 %}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
+            <div class="text-sm text-slate-500 mt-1">Per vendor</div>
+        </div>
+    </section>
+
+    <!-- Vendor List -->
+    <section class="bg-white border border-primary/10 rounded-2xl">
+        <div class="p-6 border-b border-primary/10">
+            <h2 class="text-xl font-bold text-slate-900">Vendor Accounts</h2>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="lg:hidden p-6 space-y-4">
+            {% for vendor in vendors %}
+            <div class="bg-slate-50 rounded-xl p-4 border border-primary/5">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary">person</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-900">
+                                {{ vendor.get_full_name|default:vendor.username }}
+                            </h3>
+                            <p class="text-sm text-slate-500">@{{ vendor.username }}</p>
+                        </div>
+                    </div>
+                    {% if vendor.is_active %}
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                        Active
+                    </span>
+                    {% else %}
+                    <span class="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                        Inactive
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Email</span>
+                        <p class="text-sm text-slate-900 truncate">{{ vendor.email }}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Products</span>
+                        <p class="text-sm text-slate-900">{{ vendor.product_set.count }} products</p>
+                    </div>
+                    {% if vendor.profile.phone %}
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Phone</span>
+                        <p class="text-sm text-slate-900">{{ vendor.profile.phone }}</p>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Joined</span>
+                        <p class="text-sm text-slate-900">{{ vendor.date_joined|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end gap-2 pt-3 border-t border-primary/5">
+                    <a href="{% url 'vendor_edit' vendor.pk %}"
+                        class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                        title="Edit Vendor">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                    </a>
+                    <a href="{% url 'vendor_reset_password' vendor.pk %}"
+                        class="p-2 text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+                        title="Reset Password">
+                        <span class="material-symbols-outlined text-lg">lock_reset</span>
+                    </a>
+                    <a href="{% url 'vendor_delete' vendor.pk %}"
+                        class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Delete Vendor">
+                        <span class="material-symbols-outlined text-lg">delete</span>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-16 text-center">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-2xl text-slate-400">groups</span>
+                </div>
+                <h3 class="text-lg font-medium text-slate-900 mb-2">No Vendors Yet</h3>
+                <p class="text-slate-500 mb-4">Start by creating your first vendor account.</p>
+                <a href="{% url 'vendor_create' %}"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-all">
+                    <span class="material-symbols-outlined">person_add</span>
+                    Create First Vendor
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Desktop Table View -->
+        <div class="hidden lg:block">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Vendor</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Contact</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Products</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Joined</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        {% for vendor in vendors %}
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-3">
+                                        <span class="material-symbols-outlined text-primary">person</span>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-slate-900">
+                                            {{ vendor.get_full_name|default:vendor.username }}
+                                        </div>
+                                        <div class="text-sm text-slate-500">@{{ vendor.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-slate-900">{{ vendor.email }}</div>
+                                {% if vendor.profile.phone %}
+                                <div class="text-sm text-slate-500">{{ vendor.profile.phone }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-slate-900">{{ vendor.product_set.count }}</div>
+                                <div class="text-sm text-slate-500">products</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                {% if vendor.is_active %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    Active
+                                </span>
+                                {% else %}
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                    Inactive
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                {{ vendor.date_joined|date:"M d, Y" }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex gap-2">
+                                    <a href="{% url 'vendor_edit' vendor.pk %}"
+                                        class="text-blue-600 hover:text-blue-900"
+                                        title="Edit Vendor">
+                                        <span class="material-symbols-outlined align-middle">edit</span>
+                                    </a>
+                                    <a href="{% url 'vendor_reset_password' vendor.pk %}"
+                                        class="text-orange-600 hover:text-orange-900"
+                                        title="Reset Password">
+                                        <span class="material-symbols-outlined align-middle">lock_reset</span>
+                                    </a>
+                                    <a href="{% url 'vendor_delete' vendor.pk %}"
+                                        class="text-red-600 hover:text-red-900"
+                                        title="Delete Vendor">
+                                        <span class="material-symbols-outlined align-middle">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center">
+                                <div class="max-w-md mx-auto">
+                                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <span class="material-symbols-outlined text-2xl text-slate-400">groups</span>
+                                    </div>
+                                    <h3 class="text-lg font-medium text-slate-900 mb-2">No Vendors Yet</h3>
+                                    <p class="text-slate-500 mb-4">Start by creating your first vendor account.</p>
+                                    <a href="{% url 'vendor_create' %}"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-all">
+                                        <span class="material-symbols-outlined">person_add</span>
+                                        Create First Vendor
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

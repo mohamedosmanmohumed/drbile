@@ -1,0 +1,81 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% block main_content %}
+<div class="flex items-start justify-center p-6 lg:mt-10">
+    <div class="w-full max-w-md bg-white border border-red-200 rounded-3xl p-8 shadow-sm">
+        <header class="text-center mb-8">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-2xl text-red-600">warning</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 mb-2">Delete Vendor</h1>
+            <p class="text-slate-500 text-sm">Are you sure you want to delete this vendor?</p>
+        </header>
+
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-red-600">person</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900">{{ vendor.get_full_name|default:vendor.username }}</h3>
+                    <p class="text-sm text-slate-500">@{{ vendor.username }}</p>
+                    <p class="text-sm text-slate-500">{{ vendor.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        {% if vendor.product_set.count > 0 %}
+        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-yellow-600 mt-0.5">error</span>
+                <div>
+                    <h4 class="font-bold text-yellow-800 mb-1">Warning: Vendor Has Products</h4>
+                    <p class="text-sm text-yellow-700">
+                        This vendor has {{ vendor.product_set.count }} product(s). 
+                        Deleting this vendor will also delete their products and associated data.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if vendor.order_set.count > 0 %}
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 mb-6">
+            <div class="flex items-start gap-3">
+                <span class="material-symbols-outlined text-orange-600 mt-0.5">shopping_cart</span>
+                <div>
+                    <h4 class="font-bold text-orange-800 mb-1">Warning: Vendor Has Orders</h4>
+                    <p class="text-sm text-orange-700">
+                        This vendor has {{ vendor.order_set.count }} order(s). 
+                        Deleting this vendor may affect order history and reporting.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
+            <h4 class="font-bold text-slate-800 mb-2">Vendor Information:</h4>
+            <ul class="text-sm text-slate-600 space-y-1">
+                <li><strong>Products:</strong> {{ vendor.product_set.count }}</li>
+                <li><strong>Orders:</strong> {{ vendor.order_set.count }}</li>
+                <li><strong>Member since:</strong> {{ vendor.date_joined|date:"F d, Y" }}</li>
+                <li><strong>Last login:</strong> {{ vendor.last_login|date:"F d, Y"|default:"Never" }}</li>
+            </ul>
+        </div>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <button type="submit"
+                class="w-full h-14 bg-red-600 text-white font-black rounded-xl hover:bg-red-700 transition-all shadow-lg shadow-red-20">
+                <span class="material-symbols-outlined align-middle">delete</span>
+                Delete Vendor
+            </button>
+            <a href="{% url 'vendor_list' %}"
+                class="block w-full h-14 bg-slate-100 text-slate-700 font-black rounded-xl hover:bg-slate-200 transition-all text-center leading-[3.5rem]">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

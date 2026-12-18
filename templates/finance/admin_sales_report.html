@@ -1,0 +1,195 @@
+{% extends "ecommerce/admin_dashboard.html" %}
+
+{% block title %}Vendor Sales Report - Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-black text-slate-900 mb-2">Vendor Sales Report</h1>
+            <p class="text-sm text-slate-600">Track sales performance by vendor and commission calculations.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Total Vendors</p>
+                        <p class="text-3xl font-black text-primary">{{ vendors|length }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-blue-600">groups</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Total Revenue</p>
+                        <p class="text-3xl font-black text-green-600">
+                            {% if total_revenue %}${{ total_revenue|floatformat:2 }}{% else %}--{% endif %}
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-green-600">trending_up</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Total Invoices</p>
+                        <p class="text-3xl font-black text-slate-900">
+                            {{ total_invoices }}
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-50 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-purple-600">receipt_long</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Avg per Vendor</p>
+                        <p class="text-3xl font-black text-orange-600">
+                            {% if avg_per_vendor %}${{ avg_per_vendor|floatformat:2 }}{% else %}--{% endif %}
+                        </p>
+                    </div>
+                    <div class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-orange-600">calculate</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vendor Details -->
+        <div class="bg-white border border-primary/10 rounded-2xl shadow-sm">
+            <div class="p-6 border-b border-primary/10">
+                <h2 class="text-xl font-black text-slate-900">Vendor Performance Details</h2>
+            </div>
+            <div class="divide-y divide-slate-100">
+                {% for detail in vendor_details %}
+                <div class="p-6">
+                    <!-- Vendor Header -->
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center">
+                                <span class="material-symbols-outlined text-blue-600">person</span>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">
+                                    {{ detail.vendor.username|title }}
+                                </h3>
+                                <p class="text-sm text-slate-500">
+                                    {{ detail.vendor.email }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Total Sales</p>
+                            <p class="text-2xl font-black text-green-600">
+                                {% if detail.total_sales %}${{ detail.total_sales|floatformat:2 }}{% else %}--{% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Invoices Created</p>
+                            <p class="text-xl font-black text-slate-900">{{ detail.invoice_count }}</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Total Sales (By Vendor)</p>
+                            <p class="text-xl font-black text-green-600">
+                                {% if detail.total_sales %}${{ detail.total_sales|floatformat:2 }}{% else %}--{% endif %}
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Products Sold</p>
+                            <p class="text-xl font-black text-slate-900">{{ detail.top_products|length }}</p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-slate-500">Avg per Invoice</p>
+                            <p class="text-xl font-black text-orange-600">
+                                {% if detail.avg_per_invoice %}${{ detail.avg_per_invoice|floatformat:2 }}{% else %}--{% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Top Products -->
+                    {% if detail.top_products %}
+                    <div class="bg-slate-50 p-4 rounded-xl">
+                        <h4 class="text-sm font-bold text-slate-900 mb-3">Top Selling Products</h4>
+                        <div class="space-y-2">
+                            {% for product in detail.top_products %}
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-slate-700">{{ product.product__name }}</span>
+                                <div class="flex items-center gap-4">
+                                    <span class="text-slate-500">Qty: {{ product.total_quantity }}</span>
+                                    <span class="font-bold text-green-600">${{ product.total_amount|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="p-12 text-center">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 text-3xl">groups</span>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2">No Vendor Sales Yet</h3>
+                    <p class="text-slate-500">No vendors have created any sales yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="bg-white border border-primary/10 rounded-2xl shadow-sm">
+        <div class="p-6 border-b border-primary/10">
+            <h2 class="text-xl font-black text-slate-900">Recent Sales (By Vendor)</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-slate-500">Invoice</th>
+                        <th class="px-6 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-slate-500">Vendor</th>
+                        <th class="px-6 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-slate-500">Customer</th>
+                        <th class="px-6 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-slate-500">Total</th>
+                        <th class="px-6 py-4 text-left text-[11px] font-bold uppercase tracking-widest text-slate-500">Date</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for invoice in recent_invoices %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 text-sm font-medium text-slate-900">{{ invoice.invoice_number }}</td>
+                        <td class="px-6 py-4 text-sm text-slate-700">
+                            {{ invoice.created_by.username|default:"-" }}
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-700">{{ invoice.customer_fullname }}</td>
+                        <td class="px-6 py-4 text-sm font-bold text-green-600">${{ invoice.total|floatformat:2 }}</td>
+                        <td class="px-6 py-4 text-sm text-slate-600">{{ invoice.payment_date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-12 text-center text-slate-500">
+                            No sales yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

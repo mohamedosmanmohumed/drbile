@@ -1,0 +1,40 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}
+{% if editing %}Edit Category | Dr. Bile Optical{% else %}New Category | Dr. Bile Optical{% endif %}
+{% endblock %}
+
+{% block main_content %}
+<div class="flex items-start justify-center p-6 lg:mt-10">
+    <div class="w-full max-w-lg bg-white border border-primary/10 rounded-3xl p-8 shadow-sm">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-black text-slate-900">
+                {% if editing %}Edit <span class="text-primary italic">Category</span>{% else %}New <span class="text-primary italic">Category</span>{% endif %}
+            </h1>
+            <p class="text-slate-500 text-sm mt-1">
+                {% if editing %}Update category information{% else %}Organize your optical collections{% endif %}.
+            </p>
+        </header>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Category
+                    Name</label>
+                <input type="text" name="name" required 
+                    {% if editing %}value="{{ category.name }}"{% endif %}
+                    placeholder="e.g. Designer Frames"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+            </div>
+
+            <button type="submit"
+                class="w-full h-14 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+                {% if editing %}Update Category{% else %}Create Category{% endif %}
+            </button>
+            <a href="{% url 'category_list' %}"
+                class="block text-center text-slate-500 text-sm font-bold hover:text-primary transition-all">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

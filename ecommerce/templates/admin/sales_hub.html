@@ -1,0 +1,455 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Sales & Customer Hub | Admin{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <script>
+        // Force light theme on this page to match desktop styling
+        document.documentElement.classList.remove('dark');
+    </script>
+    <header class="mb-12">
+        <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+            <a href="{% url 'admin_dashboard' %}" class="hover:text-primary">Dashboard</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <span class="text-primary">Sales & Customer Hub</span>
+        </nav>
+        <h1 class="text-3xl font-black text-slate-900">Sales & Customer Hub</h1>
+        <p class="text-slate-500 text-sm mt-1">Track every verified sale and access customer data for marketing.</p>
+    </header>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-3 mb-8">
+        <button onclick="switchTab('sales')" id="btn-sales"
+            class="px-4 py-2 rounded-xl font-bold transition-all bg-primary text-white shadow-lg shadow-primary/20 text-sm w-full sm:w-auto">
+            Sales History
+        </button>
+        <button onclick="switchTab('customers')" id="btn-customers"
+            class="px-4 py-2 rounded-xl font-bold transition-all bg-white text-slate-500 hover:bg-primary/10 border border-primary/10 text-sm w-full sm:w-auto">
+            Customer List
+        </button>
+        <button onclick="switchTab('rejected')" id="btn-rejected"
+            class="px-4 py-2 rounded-xl font-bold transition-all bg-white text-slate-500 hover:bg-primary/10 border border-primary/10 text-sm w-full sm:w-auto">
+            Rejected Customers
+        </button>
+    </div>
+
+    <!-- Sales History Tab -->
+    <div id="tab-sales" class="space-y-6">
+        <form method="get" class="bg-white border border-primary/10 rounded-2xl p-4">
+            <input type="hidden" name="tab" value="sales">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Order ID</label>
+                    <input type="text" name="order_id" value="{{ filters.order_id }}"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm"
+                        placeholder="e.g. ORD-2026-1234">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phone</label>
+                    <input type="text" name="phone" value="{{ filters.phone }}"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm"
+                        placeholder="e.g. 612345678">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Status</label>
+                    <select name="status"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm">
+                        <option value="">All</option>
+                        <option value="VERIFIED" {% if filters.status == 'VERIFIED' %}selected{% endif %}>Verified</option>
+                        <option value="CONFIRMED" {% if filters.status == 'CONFIRMED' %}selected{% endif %}>Confirmed</option>
+                        <option value="PROCESSING" {% if filters.status == 'PROCESSING' %}selected{% endif %}>Processing</option>
+                        <option value="SHIPPED" {% if filters.status == 'SHIPPED' %}selected{% endif %}>Shipped</option>
+                        <option value="DELIVERED" {% if filters.status == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                        <option value="COMPLETED" {% if filters.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                    </select>
+                </div>
+                <div class="flex items-end gap-2">
+                    <button type="submit"
+                        class="px-6 py-2 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all w-full sm:w-auto">
+                        Apply
+                    </button>
+                    <a href="{% url 'sales_hub' %}"
+                        class="px-6 py-2 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all w-full sm:w-auto text-center">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+        <div class="bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto hidden md:block">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Order #</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Customer</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Contact Info</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Amount</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for order in sales_history %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4 font-black text-primary">#{{ order.order_number }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-900">
+                                        {% if order.user %}{{ order.user.username }}{% else %}{{ order.guest_fullname|default:"Guest" }}{% endif %}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 uppercase">{{ order.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                                        <span class="material-symbols-outlined text-[14px]">mail</span>
+                                        {{ order.contact_email }}
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                                        <span class="material-symbols-outlined text-[14px]">call</span>
+                                        {{ order.contact_phone|default:"N/A" }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 font-black text-slate-900">
+                                {{ order.get_display_amount }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span
+                                    class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-black uppercase rounded-full">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-20 text-center text-slate-400 italic">No sales records found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="md:hidden p-4 space-y-4">
+                {% for order in sales_history %}
+                <div class="border border-primary/10 rounded-xl p-4 bg-white">
+                    <div class="flex items-center justify-between">
+                        <div class="font-black text-primary">#{{ order.order_number }}</div>
+                        <span class="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-black uppercase rounded-full">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="mt-2 text-sm font-bold text-slate-900">
+                        {% if order.user %}{{ order.user.username }}{% else %}{{ order.guest_fullname|default:"Guest" }}{% endif %}
+                    </div>
+                    <div class="text-[10px] text-slate-400 uppercase">{{ order.created_at|date:"M d, Y" }}</div>
+                    <div class="mt-2 text-xs text-slate-600 space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">mail</span>
+                            {{ order.contact_email }}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">call</span>
+                            {{ order.contact_phone|default:"N/A" }}
+                        </div>
+                    </div>
+                    <div class="mt-3 font-black text-slate-900">
+                        {{ order.get_display_amount }}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-slate-400 italic py-10">No sales records found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer List Tab -->
+    <div id="tab-customers" class="hidden space-y-6">
+        <form method="get" class="bg-white border border-primary/10 rounded-2xl p-4">
+            <input type="hidden" name="tab" value="customers">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phone</label>
+                    <input type="text" name="phone" value="{{ filters.phone }}"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm"
+                        placeholder="e.g. 612345678">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Customer Status</label>
+                    <select name="customer_status"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm">
+                        <option value="">All</option>
+                        <option value="Loyal Customer" {% if filters.customer_status == 'Loyal Customer' %}selected{% endif %}>Loyal Customer</option>
+                        <option value="Regular" {% if filters.customer_status == 'Regular' %}selected{% endif %}>Regular</option>
+                        <option value="One-time Buyer" {% if filters.customer_status == 'One-time Buyer' %}selected{% endif %}>One-time Buyer</option>
+                    </select>
+                </div>
+                <div class="flex items-end gap-2">
+                    <button type="submit"
+                        class="px-6 py-2 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all w-full sm:w-auto">
+                        Apply
+                    </button>
+                    <a href="{% url 'sales_hub' %}"
+                        class="px-6 py-2 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all w-full sm:w-auto text-center">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+        <div class="flex justify-end">
+            <a href="{% url 'export_customers_csv' %}"
+                class="flex items-center gap-2 px-6 py-2 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all shadow-lg shadow-green-500/20 w-full sm:w-auto justify-center">
+                <span class="material-symbols-outlined text-sm">download</span>
+                Export CSV
+            </a>
+        </div>
+        <div class="bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto hidden md:block">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Customer Name</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Email Address</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Phone Number</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for customer in customers %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-1">
+                                    <span class="font-bold text-slate-900">
+                                        {{ customer.guest_fullname|default:"Registered User" }}
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span
+                                            class="px-2 py-0.5 {{ customer.segment_class }} text-[9px] font-black uppercase rounded-md tracking-tighter">
+                                            {{ customer.segment_label }}
+                                        </span>
+                                        {% if customer.is_big_spender %}
+                                        <span
+                                            class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-black uppercase rounded-md flex items-center gap-1">
+                                            <span class="material-symbols-outlined text-[10px]">diamond</span>
+                                            Big Spender
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px] text-primary">mail</span>
+                                {{ customer.contact_email }}
+                            </td>
+                            <td class="px-6 py-4 text-slate-600 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-[16px] text-green-600">call</span>
+                                {{ customer.contact_phone|default:"Missing Phone" }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="px-6 py-20 text-center text-slate-400 italic">No customer data
+                                available yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="md:hidden p-4 space-y-4">
+                {% for customer in customers %}
+                <div class="border border-primary/10 rounded-xl p-4 bg-white">
+                    <div class="font-bold text-slate-900">
+                        {{ customer.guest_fullname|default:"Registered User" }}
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span class="px-2 py-0.5 {{ customer.segment_class }} text-[9px] font-black uppercase rounded-md tracking-tighter">
+                            {{ customer.segment_label }}
+                        </span>
+                        {% if customer.is_big_spender %}
+                        <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[9px] font-black uppercase rounded-md flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[10px]">diamond</span>
+                            Big Spender
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="mt-2 text-xs text-slate-600 space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px] text-primary">mail</span>
+                            {{ customer.contact_email }}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px] text-green-600">call</span>
+                            {{ customer.contact_phone|default:"Missing Phone" }}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-slate-400 italic py-10">No customer data available yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejected Customers Tab -->
+    <div id="tab-rejected" class="hidden space-y-6">
+        <form method="get" class="bg-white border border-primary/10 rounded-2xl p-4">
+            <input type="hidden" name="tab" value="rejected">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Order ID</label>
+                    <input type="text" name="order_id" value="{{ filters.order_id }}"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm"
+                        placeholder="e.g. ORD-2026-1234">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phone</label>
+                    <input type="text" name="phone" value="{{ filters.phone }}"
+                        class="w-full px-4 py-2 rounded-lg border border-primary/20 bg-white text-sm"
+                        placeholder="e.g. 612345678">
+                </div>
+                <div class="flex items-end gap-2">
+                    <button type="submit"
+                        class="px-6 py-2 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all w-full sm:w-auto">
+                        Apply
+                    </button>
+                    <a href="{% url 'sales_hub' %}?tab=rejected"
+                        class="px-6 py-2 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all w-full sm:w-auto text-center">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+        <div class="bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto hidden md:block">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Order #</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Customer</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Contact Info</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Amount</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for order in rejected_orders %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4 font-black text-red-500">#{{ order.order_number }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-slate-900">
+                                        {% if order.user %}{{ order.user.username }}{% else %}{{ order.guest_fullname|default:"Guest" }}{% endif %}
+                                    </span>
+                                    <span class="text-[10px] text-slate-400 uppercase">{{ order.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                                        <span class="material-symbols-outlined text-[14px]">mail</span>
+                                        {{ order.contact_email }}
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                                        <span class="material-symbols-outlined text-[14px]">call</span>
+                                        {{ order.contact_phone|default:"N/A" }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 font-black text-slate-900">
+                                {{ order.get_display_amount }}
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <span class="px-3 py-1 bg-red-100 text-red-700 text-[10px] font-black uppercase rounded-full">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-20 text-center text-slate-400 italic">No rejected orders found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="md:hidden p-4 space-y-4">
+                {% for order in rejected_orders %}
+                <div class="border border-primary/10 rounded-xl p-4 bg-white">
+                    <div class="flex items-center justify-between">
+                        <div class="font-black text-red-500">#{{ order.order_number }}</div>
+                        <span class="px-2 py-0.5 bg-red-100 text-red-700 text-[10px] font-black uppercase rounded-full">
+                            {{ order.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="mt-2 text-sm font-bold text-slate-900">
+                        {% if order.user %}{{ order.user.username }}{% else %}{{ order.guest_fullname|default:"Guest" }}{% endif %}
+                    </div>
+                    <div class="text-[10px] text-slate-400 uppercase">{{ order.created_at|date:"M d, Y" }}</div>
+                    <div class="mt-2 text-xs text-slate-600 space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">mail</span>
+                            {{ order.contact_email }}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">call</span>
+                            {{ order.contact_phone|default:"N/A" }}
+                        </div>
+                    </div>
+                    <div class="mt-3 font-black text-slate-900">
+                        {{ order.get_display_amount }}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-slate-400 italic py-10">No rejected orders found.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        const salesTab = document.getElementById('tab-sales');
+        const customersTab = document.getElementById('tab-customers');
+        const rejectedTab = document.getElementById('tab-rejected');
+        const btnSales = document.getElementById('btn-sales');
+        const btnCustomers = document.getElementById('btn-customers');
+        const btnRejected = document.getElementById('btn-rejected');
+
+        const activeBtn = "px-6 py-2 rounded-xl font-bold transition-all bg-primary text-white shadow-lg shadow-primary/20";
+        const inactiveBtn = "px-6 py-2 rounded-xl font-bold transition-all bg-white text-slate-500 hover:bg-primary/10 border border-primary/10";
+
+        if (tab === 'sales') {
+            salesTab.classList.remove('hidden');
+            customersTab.classList.add('hidden');
+            rejectedTab.classList.add('hidden');
+            btnSales.className = activeBtn;
+            btnCustomers.className = inactiveBtn;
+            btnRejected.className = inactiveBtn;
+        } else if (tab === 'customers') {
+            salesTab.classList.add('hidden');
+            customersTab.classList.remove('hidden');
+            rejectedTab.classList.add('hidden');
+            btnSales.className = inactiveBtn;
+            btnCustomers.className = activeBtn;
+            btnRejected.className = inactiveBtn;
+        } else {
+            salesTab.classList.add('hidden');
+            customersTab.classList.add('hidden');
+            rejectedTab.classList.remove('hidden');
+            btnSales.className = inactiveBtn;
+            btnCustomers.className = inactiveBtn;
+            btnRejected.className = activeBtn;
+        }
+    }
+
+    // Persist active tab on page load using query param
+    (function () {
+        const params = new URLSearchParams(window.location.search);
+        const tab = params.get('tab') || 'sales';
+        switchTab(tab);
+    })();
+</script>
+{% endblock %}

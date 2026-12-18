@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optical Report - {{ report.full_name }}</title>
+    <style>
+        @page {
+            size: A5 portrait;
+            margin: 10mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .sheet {
+            width: 148mm;
+            min-height: 210mm;
+            margin: 12px auto;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            padding: 10mm;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #d1d5db;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 88px;
+            height: 88px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        h1, h2, h3, p {
+            margin: 0;
+        }
+
+        .brand h1 {
+            font-size: 18px;
+            line-height: 1.2;
+        }
+
+        .meta {
+            text-align: right;
+            font-size: 11px;
+            color: #4b5563;
+        }
+
+        .section {
+            margin-bottom: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            text-transform: uppercase;
+            background: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 6px 8px;
+        }
+
+        .section-body {
+            padding: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 12px;
+        }
+
+        .label {
+            font-size: 10px;
+            color: #6b7280;
+            margin-bottom: 2px;
+        }
+
+        .value {
+            font-size: 12px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .rx-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .rx-table th,
+        .rx-table td {
+            border: 1px solid #d1d5db;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .rx-table th {
+            background: #f3f4f6;
+            font-weight: 700;
+        }
+
+        .rx-table td:first-child,
+        .rx-table th:first-child {
+            text-align: left;
+            width: 28%;
+        }
+
+        .notes-list {
+            margin: 0;
+            padding-left: 16px;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #374151;
+        }
+
+        .notes-list li {
+            margin-bottom: 4px;
+        }
+
+        .contact-line {
+            font-size: 11px;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .report-footer {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #d1d5db;
+            text-align: center;
+        }
+
+        .report-footer .footer-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        .report-footer .contact-line {
+            font-size: 10px;
+            color: #4b5563;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 12px auto 20px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            font-size: 13px;
+            cursor: pointer;
+            background: #ffffff;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn:hover {
+            opacity: 0.92;
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .sheet {
+                margin: 0;
+                border: none;
+                width: auto;
+                min-height: auto;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="topbar">
+            <div class="brand">
+                <div class="logo">
+                    <img src="/static/logo.png" alt="Dr. Bile Optical Logo">
+                </div>
+                <div>
+                    <h1>Dr. Bile Optical</h1>
+                    <p style="font-size: 11px; color: #6b7280;">See Better. Life Better.</p>
+                </div>
+            </div>
+            <div class="meta">
+                <p>Report ID: #{{ report.id }}</p>
+                <p>Date: {{ report.date_created|date:"M d, Y" }}</p>
+            </div>
+        </div>
+
+        <section class="section">
+            <div class="section-title">Patient Information</div>
+            <div class="section-body info-grid">
+                <div>
+                    <p class="label">Full Name</p>
+                    <p class="value">{{ report.full_name }}</p>
+                </div>
+                <div>
+                    <p class="label">Phone</p>
+                    <p class="value">{{ report.phone_number }}</p>
+                </div>
+                <div>
+                    <p class="label">Pupillary Distance (PD)</p>
+                    <p class="value">{{ report.pupillary_distance }} mm</p>
+                </div>
+                <div>
+                    <p class="label">Next Checkup</p>
+                    <p class="value">
+                        {% if report.reminder_date %}
+                            {{ report.reminder_date|date:"M d, Y" }}
+                        {% else %}
+                            Not scheduled
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Prescription Details</div>
+            <div class="section-body">
+                <table class="rx-table">
+                    <thead>
+                        <tr>
+                            <th>Eye</th>
+                            <th>SPH</th>
+                            <th>CYL</th>
+                            <th>Axis</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Right Eye (OD)</td>
+                            <td>{{ report.od_sphere }}</td>
+                            <td>{% if report.od_cylinder %}{{ report.od_cylinder }}{% else %}0.00{% endif %}</td>
+                            <td>{% if report.od_axis %}{{ report.od_axis }}{% else %}-{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <td>Left Eye (OS)</td>
+                            <td>{{ report.os_sphere }}</td>
+                            <td>{% if report.os_cylinder %}{{ report.os_cylinder }}{% else %}0.00{% endif %}</td>
+                            <td>{% if report.os_axis %}{{ report.os_axis }}{% else %}-{% endif %}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Additional Measurements</div>
+            <div class="section-body info-grid">
+                <div>
+                    <p class="label">ADD Power</p>
+                    <p class="value">{% if report.add_power %}{{ report.add_power }}{% else %}N/A{% endif %}</p>
+                </div>
+                <div>
+                    <p class="label">Pupillary Distance (PD)</p>
+                    <p class="value">{{ report.pupillary_distance }} mm</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Notes</div>
+            <div class="section-body">
+                <ul class="notes-list">
+                    <li>Bring this prescription when ordering eyeglasses or contact lenses.</li>
+                    <li>Routine eye exams are recommended every 1 to 2 years.</li>
+                {% if report.reminder_date %}
+                    <li>Next suggested checkup date: {{ report.reminder_date|date:"M d, Y" }}.</li>
+                {% endif %}
+                </ul>
+            </div>
+        </section>
+
+        <footer class="report-footer">
+            <p class="footer-title">Contacts Us</p>
+            {% if admin_contacts %}
+                <p class="contact-line">
+                    {% for contact in admin_contacts %}
+                        {{ contact.get_contact_type_display }}: {{ contact.contact_number }}{% if not forloop.last %}  |  {% endif %}
+                    {% endfor %}
+                </p>
+            {% else %}
+                <p class="contact-line">No active clinic contacts available.</p>
+            {% endif %}
+            <p style="font-size: 10px; color: #6b7280; margin-top: 4px;">
+                Dr. Bile Optical - Generated on {{ report.date_created|date:"M d, Y" }}
+            </p>
+        </footer>
+    </div>
+
+    <div class="actions no-print">
+        <button onclick="window.print()" class="btn btn-primary">
+            Print Report
+        </button>
+        <button onclick="window.close()" class="btn">
+            Close
+        </button>
+    </div>
+
+    <script>
+        if (window.opener) {
+            setTimeout(function () {
+                window.print();
+            }, 500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load custom_filters %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Vendor Verifications</h1>
+            <p class="text-slate-500 text-sm mt-1">Compare online verifications vs offline invoices by vendor</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'admin_dashboard' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Filter Form -->
+    <section class="bg-white border border-primary/10 rounded-2xl p-4 sm:p-6 mb-8 shadow-sm">
+        <form method="GET" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label for="vendor" class="block text-sm font-medium text-slate-700 mb-2">Vendor</label>
+                    <input type="text" id="vendor" name="vendor" 
+                           value="{{ filters.vendor }}"
+                           placeholder="Filter by vendor username..."
+                           class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
+                </div>
+                <div>
+                    <label for="start_date" class="block text-sm font-medium text-slate-700 mb-2">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" 
+                           value="{{ filters.start_date }}"
+                           class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
+                </div>
+                <div>
+                    <label for="end_date" class="block text-sm font-medium text-slate-700 mb-2">End Date</label>
+                    <input type="date" id="end_date" name="end_date" 
+                           value="{{ filters.end_date }}"
+                           class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary bg-white">
+                </div>
+                <div class="flex items-end">
+                    <button type="submit" 
+                            class="w-full px-4 py-2 text-sm bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors shadow-sm">
+                        <span class="material-symbols-outlined mr-1 text-lg">filter_list</span>
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <!-- Summary Statistics -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 mb-8">
+        <div class="bg-white border border-primary/10 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-600">Online Verifications</h3>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-500 text-sm sm:text-base">shopping_cart</span>
+                </div>
+            </div>
+            <div class="text-xl sm:text-2xl font-black text-blue-600">${{ online_total_amount|floatformat:2 }}</div>
+            <div class="text-xs sm:text-sm text-slate-600 mt-1">{{ online_total_count }} verifications</div>
+        </div>
+        
+        <div class="bg-white border border-primary/10 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-600">Offline Invoices</h3>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-green-500 text-sm sm:text-base">receipt_long</span>
+                </div>
+            </div>
+            <div class="text-xl sm:text-2xl font-black text-green-600">${{ invoice_total_amount|floatformat:2 }}</div>
+            <div class="text-xs sm:text-sm text-slate-600 mt-1">{{ invoice_total_count }} invoices</div>
+        </div>
+        
+        <div class="bg-white border border-primary/10 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xs sm:text-sm font-bold text-slate-600">Total Vendors</h3>
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-500 text-sm sm:text-base">groups</span>
+                </div>
+            </div>
+            <div class="text-xl sm:text-2xl font-black text-purple-600">{{ vendors|length }}</div>
+            <div class="text-xs sm:text-sm text-slate-600 mt-1">Active vendors</div>
+        </div>
+    </section>
+
+    <!-- Vendor Performance Comparison -->
+    <section class="bg-white border border-primary/10 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Vendor Performance Comparison</h3>
+            <span class="text-xs sm:text-sm text-slate-600">Online verifications vs offline invoices</span>
+        </div>
+        
+        <div class="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-8">
+            <!-- Online Verifications Table -->
+            <div>
+                <h4 class="text-base sm:text-lg font-semibold text-blue-600 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm sm:text-base">shopping_cart</span>
+                    Online Verifications (Latest 50)
+                </h4>
+                <div class="overflow-x-auto -mx-4 sm:mx-0">
+                    <div class="min-w-full inline-block align-middle">
+                        <table class="w-full text-xs sm:text-sm">
+                            <thead class="bg-blue-50">
+                                <tr>
+                                    <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-bold text-blue-700">Vendor</th>
+                                    <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-bold text-blue-700">Amount</th>
+                                    <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-bold text-blue-700 hidden sm:table-cell">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-blue-100">
+                                {% for sale in online_sales %}
+                                <tr class="hover:bg-blue-50">
+                                    <td class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-slate-900 truncate max-w-[120px] sm:max-w-none">{{ sale.vendor.username }}</td>
+                                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-blue-600 font-semibold">
+                                        {% if sale.order.currency == 'SLSH' and sale.order.converted_amount %}
+                                            {{ sale.order.converted_amount|add_commas }} SLSH
+                                        {% else %}
+                                            ${{ sale.order.total_amount|floatformat:2 }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-slate-600 hidden sm:table-cell">{{ sale.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="px-2 sm:px-4 py-4 sm:py-8 text-center text-slate-500 italic">
+                                        No online verifications found.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Offline Invoices Table -->
+            <div>
+                <h4 class="text-base sm:text-lg font-semibold text-green-600 mb-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm sm:text-base">receipt_long</span>
+                    Offline Invoices (Latest 50)
+                </h4>
+                <div class="overflow-x-auto -mx-4 sm:mx-0">
+                    <div class="min-w-full inline-block align-middle">
+                        <table class="w-full text-xs sm:text-sm">
+                            <thead class="bg-green-50">
+                                <tr>
+                                    <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-bold text-green-700">Vendor</th>
+                                    <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-bold text-green-700">Amount</th>
+                                    <th class="px-2 sm:px-4 py-2 sm:py-3 text-left font-bold text-green-700 hidden sm:table-cell">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-green-100">
+                                {% for invoice in vendor_invoices %}
+                                <tr class="hover:bg-green-50">
+                                    <td class="px-2 sm:px-4 py-2 sm:py-3 font-medium text-slate-900 truncate max-w-[120px] sm:max-w-none">{{ invoice.created_by__username }}</td>
+                                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-green-600 font-semibold">${{ invoice.total|floatformat:2 }}</td>
+                                    <td class="px-2 sm:px-4 py-2 sm:py-3 text-slate-600 hidden sm:table-cell">{{ invoice.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="px-2 sm:px-4 py-4 sm:py-8 text-center text-slate-500 italic">
+                                        No offline invoices found.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vendor Statistics Summary -->
+    <section class="bg-white border border-primary/10 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-6">Vendor Statistics Summary</h3>
+        <div class="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-8">
+            <!-- Online Stats by Vendor -->
+            <div>
+                <h4 class="text-base sm:text-lg font-semibold text-blue-600 mb-4">Online Statistics by Vendor</h4>
+                <div class="space-y-2 sm:space-y-3">
+                    {% for vendor_stat in vendor_online_stats %}
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-blue-50 rounded-lg gap-2">
+                        <span class="font-medium text-sm sm:text-base text-slate-900">{{ vendor_stat.vendor__username }}</span>
+                        <div class="flex justify-between items-center sm:gap-4">
+                            <span class="text-blue-600 font-bold text-sm sm:text-base">${{ vendor_stat.total_amount|default:0|floatformat:2 }}</span>
+                            <span class="text-xs sm:text-sm text-slate-600">{{ vendor_stat.total_count }} sales</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-slate-500 italic p-4">
+                        No online statistics available.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Offline Stats by Vendor -->
+            <div>
+                <h4 class="text-base sm:text-lg font-semibold text-green-600 mb-4">Offline Statistics by Vendor</h4>
+                <div class="space-y-2 sm:space-y-3">
+                    {% for vendor_stat in vendor_invoice_stats %}
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center p-3 bg-green-50 rounded-lg gap-2">
+                        <span class="font-medium text-sm sm:text-base text-slate-900">{{ vendor_stat.created_by__username }}</span>
+                        <div class="flex justify-between items-center sm:gap-4">
+                            <span class="text-green-600 font-bold text-sm sm:text-base">${{ vendor_stat.total_amount|floatformat:2 }}</span>
+                            <span class="text-xs sm:text-sm text-slate-600">{{ vendor_stat.total_count }} invoices</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-slate-500 italic p-4">
+                        No offline statistics available.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

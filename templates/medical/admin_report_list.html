@@ -1,0 +1,198 @@
+{% extends "medical/base.html" %}
+
+{% block title %}Optical Reports Management{% endblock %}
+
+{% block content %}
+<div class="px-6 md:px-20 py-12">
+    <div class="max-w-7xl mx-auto">
+        <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl shadow-xl border border-gray-200 p-10">
+            <div class="mb-8">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                                <span class="material-symbols-outlined text-white text-xl">visibility</span>
+                            </div>
+                            <div>
+                                <h1 class="text-4xl font-black text-gray-900">Optical Reports Management</h1>
+                                <p class="text-gray-600 font-medium">Admin control panel for prescription reports</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'create_optical_report' %}" 
+                       class="px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold hover:from-purple-700 hover:to-indigo-700 transition-all shadow-lg inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined">add</span>
+                        New Report
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="mb-8 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+                <form method="GET" class="flex gap-4">
+                    <input type="text" name="search" placeholder="Search by name or phone..." 
+                           value="{{ request.GET.search }}"
+                           class="flex-1 px-5 py-3 border-2 border-blue-300 rounded-xl focus:ring-4 focus:ring-blue-500 focus:border-blue-500 text-lg font-medium transition-all">
+                    <button type="submit" 
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-bold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg">
+                        <span class="material-symbols-outlined">search</span>
+                        Search
+                    </button>
+                </form>
+            </div>
+
+            {% if reports %}
+                <div class="overflow-x-auto rounded-xl border-2 border-gray-200 shadow-inner">
+                    <table class="w-full bg-white">
+                        <thead>
+                            <tr class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
+                                <th class="px-6 py-4 text-left font-bold text-lg">Customer</th>
+                                <th class="px-6 py-4 text-left font-bold text-lg">Phone</th>
+                                <th class="px-6 py-4 text-left font-bold text-lg">OD Prescription</th>
+                                <th class="px-6 py-4 text-left font-bold text-lg">OS Prescription</th>
+                                <th class="px-6 py-4 text-left font-bold text-lg">PD</th>
+                                <th class="px-6 py-4 text-left font-bold text-lg">Date Created</th>
+                                <th class="px-6 py-4 text-left font-bold text-lg">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for report in reports %}
+                            <tr class="hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 transition-all">
+                                <td class="px-6 py-4">
+                                    <div class="font-black text-gray-900 text-lg">{{ report.full_name }}</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-gray-700 font-medium">{{ report.phone_number }}</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-mono text-lg text-gray-900 font-bold bg-gradient-to-r from-blue-50 to-indigo-50 px-3 py-2 rounded-lg">
+                                        {{ report.od_sphere }}
+                                        {% if report.od_cylinder %}
+                                            / {{ report.od_cylinder }}
+                                            {% if report.od_axis %}×{{ report.od_axis }}{% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-mono text-lg text-gray-900 font-bold bg-gradient-to-r from-blue-50 to-indigo-50 px-3 py-2 rounded-lg">
+                                        {{ report.os_sphere }}
+                                        {% if report.os_cylinder %}
+                                            / {{ report.os_cylinder }}
+                                            {% if report.os_axis %}×{{ report.os_axis }}{% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-mono text-lg text-gray-900 font-bold bg-gradient-to-r from-green-50 to-emerald-50 px-3 py-2 rounded-lg">
+                                        {{ report.pupillary_distance }}mm
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-gray-700">
+                                        <div class="font-medium text-lg">{{ report.date_created|date:"M d, Y" }}</div>
+                                        <div class="text-sm text-gray-500">{{ report.date_created|time:"g:i A" }}</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex gap-2">
+                                        <button class="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                            <span class="material-symbols-outlined text-sm">edit</span>
+                                        </button>
+                                        <button class="px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors">
+                                            <span class="material-symbols-outlined text-sm">delete</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Statistics Bar -->
+                <div class="mt-8 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-6 border border-purple-200">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-white rounded-xl p-4 shadow-md">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-purple-600">description</span>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-black text-gray-900">{{ reports.count }}</div>
+                                    <div class="text-sm text-gray-600">Total Reports</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-md">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-green-600">today</span>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-black text-gray-900">{{ reports|length }}</div>
+                                    <div class="text-sm text-gray-600">This Month</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-md">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-blue-600">phone</span>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-black text-gray-900">{{ reports|length }}</div>
+                                    <div class="text-sm text-gray-600">Customers</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-md">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-orange-600">trending_up</span>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-black text-gray-900">100%</div>
+                                    <div class="text-sm text-gray-600">Complete</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between">
+                    <div class="text-lg text-gray-700 font-medium">
+                        {% if request.GET.search %}
+                            <span class="text-blue-600">{{ reports.count }}</span> reports found for "{{ request.GET.search }}"
+                        {% else %}
+                            Showing <span class="text-blue-600">{{ reports.count }}</span> report{{ reports.count|pluralize }}
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-16">
+                    <div class="mb-6">
+                        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
+                            <span class="material-symbols-outlined text-6xl text-gray-400">
+                                visibility_off
+                            </span>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-black text-gray-900 mb-4">No Optical Reports Found</h3>
+                    <p class="text-gray-600 text-lg mb-8">
+                        {% if request.GET.search %}
+                            No reports found matching "{{ request.GET.search }}"
+                        {% else %}
+                            Start by creating your first optical prescription report.
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'create_optical_report' %}" 
+                       class="px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold hover:from-purple-700 hover:to-indigo-700 transition-all shadow-lg inline-flex items-center gap-3">
+                        <span class="material-symbols-outlined">add</span>
+                        Create First Report
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

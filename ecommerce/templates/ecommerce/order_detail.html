@@ -1,0 +1,379 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Order Details | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+        // Default to light mode
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+        
+        .status-tracker {
+            position: relative;
+        }
+        
+        .status-line {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+        
+        .status-line-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #2b8dee, #10b981);
+            transition: width 1s ease-in-out;
+            z-index: 2;
+        }
+        
+        .status-step {
+            position: relative;
+            z-index: 3;
+            transition: all 0.3s ease;
+        }
+        
+        .status-step.active {
+            transform: scale(1.1);
+        }
+        
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .status-step.completed .status-icon {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+        
+        .status-step.active .status-icon {
+            background: linear-gradient(135deg, #2b8dee, #1e40af);
+            box-shadow: 0 0 20px rgba(43, 141, 238, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        .status-step.pending .status-icon {
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .status-text {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .checkmark {
+            animation: checkmarkPop 0.6s ease-out;
+        }
+        
+        @keyframes checkmarkPop {
+            0% { transform: scale(0) rotate(45deg); }
+            50% { transform: scale(1.2) rotate(45deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+    </style>
+</head>
+
+<body class="bg-background-light font-display text-slate-900 antialiased">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 backdrop-blur-md px-6 md:px-20 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <a href="{% url 'index' %}" class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900">
+                            Dr. Bile <span class="text-primary">Optical</span></h2>
+                    </a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_view' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">login</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 py-12 md:px-20">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-8">
+                    <a href="{% url 'order_history' %}"
+                        class="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-4">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                        Back to Order History
+                    </a>
+                    <h1 class="text-3xl font-black text-slate-900">Order Details</h1>
+                    <p class="text-slate-600 text-lg mt-2">{{ order.order_number }}</p>
+                </div>
+
+                <!-- Animated Status Tracker -->
+                <div class="glass-card p-8 rounded-3xl border-primary/10 mb-8">
+                    <h2 class="text-xl font-bold mb-8">Order Status</h2>
+                    <div class="status-tracker">
+                        <div class="status-line">
+                            <div class="status-line-progress" 
+                                 data-progress="{% if order.status == 'VERIFIED' %}100{% elif order.status == 'PENDING_VERIFICATION' %}50{% else %}0{% endif %}">
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between relative">
+                            <!-- Step 1: You Ordered -->
+                            <div class="status-step {% if order.status != 'PENDING' %}completed{% else %}active{% endif %} text-center">
+                                <div class="status-icon">
+                                    {% if order.status != 'PENDING' %}
+                                        <span class="material-symbols-outlined text-white checkmark">check</span>
+                                    {% else %}
+                                        <span class="material-symbols-outlined text-slate-400">shopping_bag</span>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-3">
+                                    <p class="font-semibold text-sm status-text">You Ordered</p>
+                                    <p class="text-xs text-slate-600 mt-1">Order placed</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 2: Pending Verification -->
+                            <div class="status-step {% if order.status == 'PENDING_VERIFICATION' %}active{% elif order.status == 'VERIFIED' %}completed{% else %}pending{% endif %} text-center">
+                                <div class="status-icon">
+                                    {% if order.status == 'VERIFIED' %}
+                                        <span class="material-symbols-outlined text-white checkmark">check</span>
+                                    {% elif order.status == 'PENDING_VERIFICATION' %}
+                                        <span class="material-symbols-outlined text-white">hourglass_top</span>
+                                    {% else %}
+                                        <span class="material-symbols-outlined text-slate-400">hourglass_empty</span>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-3">
+                                    <p class="font-semibold text-sm status-text">Pending Verification</p>
+                                    <p class="text-xs text-slate-600 mt-1">We're reviewing your order</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 3: Verified & Approved -->
+                            <div class="status-step {% if order.status == 'VERIFIED' %}active{% else %}pending{% endif %} text-center">
+                                <div class="status-icon">
+                                    {% if order.status == 'VERIFIED' %}
+                                        <span class="material-symbols-outlined text-white">verified</span>
+                                    {% else %}
+                                        <span class="material-symbols-outlined text-slate-400">pending</span>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-3">
+                                    <p class="font-semibold text-sm status-text">Verified & Approved</p>
+                                    <p class="text-xs text-slate-600 mt-1">Your request reached us and approved</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <!-- Customer Info Card -->
+                    <div class="glass-card p-6 rounded-3xl border-primary/10">
+                        <h3 class="text-lg font-bold mb-4">Customer Information</h3>
+                        <div class="space-y-2 text-sm">
+                            {% if order.guest_fullname %}
+                                <p><strong>Name:</strong> {{ order.guest_fullname }}</p>
+                                <p><strong>Email:</strong> {{ order.guest_email }}</p>
+                                <p><strong>Phone:</strong> {{ order.guest_phone }}</p>
+                                <p><strong>Address:</strong> {{ order.guest_address }}</p>
+                            {% elif order.user %}
+                                <p><strong>Name:</strong> {{ order.user.get_full_name|default:order.user.username }}</p>
+                                <p><strong>Email:</strong> {{ order.user.email }}</p>
+                                {% if order.user.profile.phone %}
+                                <p><strong>Phone:</strong> {{ order.user.profile.phone }}</p>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Payment Info Card -->
+                    <div class="glass-card p-6 rounded-3xl border-primary/10">
+                        <h3 class="text-lg font-bold mb-4">Payment Information</h3>
+                        <div class="space-y-2 text-sm">
+                            <p><strong>Total Amount:</strong> {{ order.get_display_amount }}</p>
+                            <p><strong>Currency:</strong> {{ order.currency }}</p>
+                            {% if order.payment_method %}
+                                <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+                            {% endif %}
+                            <p><strong>Order Date:</strong> {{ order.created_at|date:"F d, Y H:i" }}</p>
+                            {% if order.updated_at %}
+                            <p><strong>Last Updated:</strong> {{ order.updated_at|date:"F d, Y H:i" }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="glass-card p-8 rounded-3xl border-primary/10">
+                    <h2 class="text-xl font-bold mb-6">Order Items</h2>
+
+                    <div class="space-y-4">
+                        {% for item in order.items.all %}
+                        <div class="flex gap-4 pb-4 border-b border-primary/10 last:border-0">
+                            <div class="w-16 h-16 bg-white rounded-lg overflow-hidden border border-primary/20 flex-shrink-0">
+                                {% if item.product %}
+                                    {% if item.product.thumbnail_image %}
+                                    <img src="{{ item.product.thumbnail_image.url }}" alt="{{ item.product.name }}"
+                                        class="w-full h-full object-cover">
+                                    {% elif item.product.image_url %}
+                                    <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}"
+                                        class="w-full h-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-slate-400">
+                                        <span class="material-symbols-outlined text-sm">visibility</span>
+                                    </div>
+                                    {% endif %}
+                                {% elif item.accessory %}
+                                    {% if item.accessory.thumbnail_image %}
+                                    <img src="{{ item.accessory.thumbnail_image.url }}" alt="{{ item.accessory.name }}"
+                                        class="w-full h-full object-cover">
+                                    {% elif item.accessory.image_url %}
+                                    <img src="{{ item.accessory.image_url }}" alt="{{ item.accessory.name }}"
+                                        class="w-full h-full object-cover">
+                                    {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-slate-400">
+                                        <span class="material-symbols-outlined text-sm">settings</span>
+                                    </div>
+                                    {% endif %}
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-400">
+                                    <span class="material-symbols-outlined text-sm">help</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex-1">
+                                {% if item.product %}
+                                    <h4 class="font-medium text-slate-900">{{ item.product.name }}</h4>
+                                    <p class="text-sm text-slate-600">{{ item.product.category.name }} - Eyewear</p>
+                                    <p class="text-sm text-slate-600">Gender: {{ item.product.get_gender_display }}</p>
+                                    <p class="text-sm text-slate-600">Vendor: {{ item.product.vendor.username }}</p>
+                                {% elif item.accessory %}
+                                    <h4 class="font-medium text-slate-900">{{ item.accessory.name }}</h4>
+                                    <p class="text-sm text-slate-600">{{ item.accessory.get_accessory_type_display_label }} - Accessory</p>
+                                    <p class="text-sm text-slate-600">Compatibility: {{ item.accessory.get_compatibility_display }}</p>
+                                    <p class="text-sm text-slate-600">Vendor: {{ item.accessory.vendor.username }}</p>
+                                {% else %}
+                                    <h4 class="font-medium text-slate-900">Unknown Item</h4>
+                                    <p class="text-sm text-slate-600">Item details not available</p>
+                                {% endif %}
+                                <p class="text-sm text-slate-600">Qty: {{ item.quantity }} × ${{ item.price }}</p>
+                            </div>
+
+                            <div class="text-right">
+                                <p class="font-black text-primary">${{ item.get_total_price }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-primary/10">
+                        <div class="flex justify-between text-lg font-black">
+                            <span>Total</span>
+                            <span class="text-primary">{{ order.get_display_amount }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+                    <a href="{% url 'order_history' %}"
+                        class="inline-flex items-center justify-center gap-2 h-14 px-8 glass-card text-primary font-black rounded-xl hover:bg-primary/10 transition-all">
+                        <span class="material-symbols-outlined">history</span>
+                        View Order History
+                    </a>
+                    <a href="{% url 'index' %}"
+                        class="inline-flex items-center justify-center gap-2 h-14 px-8 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-50 border-t border-primary/10 px-6 md:px-20 py-12">
+            <div class="max-w-7xl mx-auto text-center">
+                <p class="text-slate-600 text-xs">© 2026 Dr. Bile Optical. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Animate progress bars on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBars = document.querySelectorAll('.status-line-progress');
+            
+            progressBars.forEach(bar => {
+                const progress = bar.dataset.progress;
+                setTimeout(() => {
+                    bar.style.width = progress + '%';
+                }, 100);
+            });
+        });
+    </script>
+</body>
+
+</html>

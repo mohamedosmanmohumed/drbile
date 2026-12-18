@@ -1,0 +1,275 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Order Confirmation | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6 md:px-20 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <a href="{% url 'index' %}" class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                            Dr. Bile <span class="text-primary">Optical</span></h2>
+                    </a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_view' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">login</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 py-12 md:px-20">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-8 text-center">
+                    <div
+                        class="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full mb-4">
+                        <span
+                            class="material-symbols-outlined text-green-600 dark:text-green-400 text-3xl">check_circle</span>
+                    </div>
+                    <h1 class="text-3xl font-black text-green-600 dark:text-green-400">Order Confirmed!</h1>
+                    <p class="text-slate-600 dark:text-slate-400 text-lg mt-2">Thank you for your purchase. Your order
+                        has been received and is pending verification.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Order Details -->
+                    <div class="glass-card p-8 rounded-3xl border-primary/10">
+                        <h2 class="text-xl font-bold mb-6">Order Details</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-slate-600 dark:text-slate-400">Order Number:</span>
+                                <span class="font-semibold">{{ order.order_number }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-600 dark:text-slate-400">Status:</span>
+                                <span
+                                    class="font-semibold {% if order.status == 'PENDING_VERIFICATION' %}text-yellow-600{% elif order.status == 'VERIFIED' %}text-green-600{% else %}text-slate-900{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-600 dark:text-slate-400">Total Amount:</span>
+                                <span class="font-semibold">{{ order.get_display_amount }}</span>
+                            </div>
+                            {% if order.guest_fullname %}
+                            <div class="flex justify-between">
+                                <span class="text-slate-600 dark:text-slate-400">Customer:</span>
+                                <span class="font-semibold">{{ order.guest_fullname }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Verification Section -->
+                    <div class="glass-card p-8 rounded-3xl border-primary/10">
+                        <h2 class="text-xl font-bold mb-6">Verification Required</h2>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6">Please complete your purchase verification by
+                            contacting us through one of the following methods:
+                            <script>
+                                function callNumber(number) {
+                                    window.location.href = `tel:${number}`;
+                                }
+
+                                function sendWhatsApp(number, orderNumber, products) {
+                                    const message = `I purchased products (${orderNumber}): ${products}. Please verify my order.`;
+                                    const encodedMessage = encodeURIComponent(message);
+                                    window.location.href = `https://wa.me/${number.replace(/[^\d+]/g, '')}?text=${encodedMessage}`;
+                                }
+
+                                function copyCommand() {
+                                    const command = document.getElementById('phone-command').textContent;
+                                    navigator.clipboard.writeText(command).then(() => {
+                                        alert('Command copied to clipboard!');
+                                    });
+                                }
+
+                                function dialCommand() {
+                                    const command = document.getElementById('phone-command').textContent;
+                                    window.location.href = `tel:${command}`;
+                                }
+                            </script>
+                        </p>
+
+                        <div class="space-y-4">
+                            {% for contact in admin_contacts %}
+                            <div class="border border-primary/20 rounded-xl p-4">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h3 class="font-semibold">{{ contact.name }}</h3>
+                                    <span class="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                                        {{ contact.get_contact_type_display }}
+                                    </span>
+                                </div>
+
+                                {% if contact.contact_type == 'PHONE' %}
+                                <div class="flex gap-3">
+                                    <button onclick="callNumber('{{ contact.contact_number }}')"
+                                        class="flex-1 px-4 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all flex items-center justify-center gap-2">
+                                        <span class="material-symbols-outlined">call</span>
+                                        Call Now
+                                    </button>
+                                </div>
+
+                                {% elif contact.contact_type == 'WHATSAPP' %}
+                                <div class="flex gap-3">
+                                    <button
+                                        onclick="sendWhatsApp('{{ contact.contact_number }}', '{{ order.order_number }}', '{% for item in order.items.all %}{{ item.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}')"
+                                        class="flex-1 px-4 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all flex items-center justify-center gap-2">
+                                        <span class="material-symbols-outlined">chat</span>
+                                        Send WhatsApp
+                                    </button>
+                                </div>
+
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <div
+                            class="mt-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl">
+                            <p class="text-sm text-yellow-800 dark:text-yellow-200">
+                                <strong>Important:</strong> Your order will be processed and products will be marked as
+                                sold after verification is complete.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items -->
+                <div class="glass-card p-8 rounded-3xl border-primary/10 mt-8">
+                    <h2 class="text-xl font-bold mb-6">Order Items</h2>
+
+                    <div class="space-y-4">
+                        {% for item in order.items.all %}
+                        <div class="flex gap-4 pb-4 border-b border-primary/10 last:border-0">
+                            <div class="w-16 h-16 bg-white rounded-lg overflow-hidden border border-primary/20">
+                                {% if item.product and item.product.thumbnail_image %}
+                                <img src="{{ item.product.thumbnail_image.url }}" alt="{{ item.product.name }}"
+                                    class="w-full h-full object-cover">
+                                {% elif item.product and item.product.image_url %}
+                                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}"
+                                    class="w-full h-full object-cover">
+                                {% elif item.accessory and item.accessory.thumbnail_image %}
+                                <img src="{{ item.accessory.thumbnail_image.url }}" alt="{{ item.accessory.name }}"
+                                    class="w-full h-full object-cover">
+                                {% elif item.accessory and item.accessory.image_url %}
+                                <img src="{{ item.accessory.image_url }}" alt="{{ item.accessory.name }}"
+                                    class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-400">
+                                    <span class="material-symbols-outlined text-sm">image</span>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex-1">
+                                <h4 class="font-medium">
+                                    {% if item.product %}
+                                        {{ item.product.name }}
+                                    {% elif item.accessory %}
+                                        {{ item.accessory.name }}
+                                    {% else %}
+                                        Item #{{ item.id }}
+                                    {% endif %}
+                                </h4>
+                                <p class="text-sm text-slate-600">Qty: {{ item.quantity }}</p>
+                                <p class="text-sm text-slate-600">${{ item.price }} each</p>
+                            </div>
+
+                            <div class="text-right">
+                                <p class="font-black text-primary">${{ item.get_total_price }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-6 pt-6 border-t border-primary/10">
+                        <div class="flex justify-between text-lg font-black">
+                            <span>Total</span>
+                            <span class="text-primary">${{ order.total_amount }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{% url 'order_history' %}"
+                        class="inline-flex items-center justify-center gap-2 h-14 px-8 glass-card text-primary font-black rounded-xl hover:bg-primary/10 transition-all">
+                        <span class="material-symbols-outlined">history</span>
+                        View Order History
+                    </a>
+                    <a href="{% url 'index' %}"
+                        class="inline-flex items-center justify-center gap-2 h-14 px-8 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all">
+                        <span class="material-symbols-outlined">shopping_bag</span>
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <footer class="bg-slate-50 dark:bg-background-dark border-t border-primary/10 px-6 md:px-20 py-12">
+            <div class="max-w-7xl mx-auto text-center">
+                <p class="text-slate-600 text-xs">© 2026 Dr. Bile Optical. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

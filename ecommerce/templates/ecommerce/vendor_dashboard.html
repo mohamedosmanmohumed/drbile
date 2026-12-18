@@ -1,0 +1,454 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Dashboard | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: { "display": ["Inter", "sans-serif"] }
+                }
+            }
+        }
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Header -->
+    <header
+        class="lg:hidden sticky top-0 z-50 bg-white dark:bg-slate-900/80 backdrop-blur-xl border-b border-primary/10 px-6 py-4 flex items-center justify-between">
+        <h2 class="text-lg font-black tracking-tight text-primary">Vendor <span
+                class="text-slate-900 dark:text-white italic">Hub</span></h2>
+        <button id="mobile-menu-open" class="p-2 text-primary hover:bg-primary/5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined text-[28px]">menu</span>
+        </button>
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div id="sidebar-overlay"
+        class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden lg:hidden opacity-0 transition-opacity duration-300">
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="fixed inset-y-0 left-0 w-72 h-full border-r border-primary/10 bg-white dark:bg-slate-900/50 backdrop-blur-xl p-6 flex flex-col gap-8 z-[60] -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-300 ease-in-out overflow-y-auto lg:overflow-y-visible">
+        <div class="flex items-center justify-between lg:justify-start gap-3 px-2">
+            <h2 class="text-xl font-black tracking-tight text-primary">Vendor <span
+                    class="text-slate-900 dark:text-white italic">Hub</span></h2>
+            <button id="mobile-menu-close"
+                class="lg:hidden p-2 text-slate-400 hover:text-red-500 rounded-lg transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <a href="{% url 'vendor_dashboard' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl bg-primary text-white font-bold transition-all">
+                <span class="material-symbols-outlined">dashboard</span> Dashboard
+            </a>
+            <a href="{% url 'product_list' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">inventory</span> Product Management
+            </a>
+            <a href="{% url 'category_create' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">category</span> New Category
+            </a>
+            <a href="{% url 'product_form' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">add_box</span> New Product
+            </a>
+            <a href="{% url 'category_list' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">category</span> Categories
+            </a>
+            <a href="{% url 'accessory_create' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">add_circle</span> New Accessory
+            </a>
+            <a href="{% url 'finance_payment_form' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">receipt_long</span> Finance Payment
+            </a>
+            <a href="{% url 'finance_vendor_payment_list' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">history</span> Payment List
+            </a>
+            <a href="{% url 'vendor_order_verification' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all relative">
+                <span class="material-symbols-outlined">fact_check</span> Order Verification
+                {% if awaiting_verification_count > 0 %}
+                <span
+                    class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                    {{ awaiting_verification_count }}
+                </span>
+                {% endif %}
+            </a>
+            <a href="{% url 'vendor_verification_history' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">history</span> Verification History
+            </a>
+            <a href="{% url 'vendor_order_search' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">search</span> Order Search
+            </a>
+            <a href="{% url 'create_optical_report' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">add_circle</span> New Report
+            </a>
+            <a href="{% url 'optical_report_list' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">list_alt</span> Report List
+            </a>
+            
+        </nav>
+        <div class="mt-auto">
+            <a href="{% url 'logout_view' %}"
+                class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-all">
+                <span class="material-symbols-outlined">logout</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-12 transition-all duration-300">
+        {% block main_content %}
+        <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black italic">Hello, <span class="text-primary">Vendor</span></h1>
+                <p class="text-slate-500 text-sm mt-1">Manage your precision optical products.</p>
+            </div>
+            <a href="{% url 'index' %}"
+                class="inline-flex items-center justify-center px-6 py-3 border border-primary/20 rounded-xl text-sm font-bold hover:bg-primary/5 transition-all w-full md:w-auto">
+                <span class="material-symbols-outlined mr-2">shopping_bag</span> View Store
+            </a>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12">
+            <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">My Products</p>
+                <p class="text-3xl font-black text-primary">{{ products.count }}</p>
+            </div>
+            <div
+                class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm border-l-4 border-l-green-500">
+                <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">Total Earnings</p>
+                <p class="text-3xl font-black text-green-600">${{ vendor_earnings|floatformat:2 }}</p>
+            </div>
+            <div
+                class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm border-l-4 border-l-orange-500">
+                <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">Units Sold</p>
+                <p class="text-3xl font-black text-orange-600">{{ vendor_sold_units }}</p>
+            </div>
+                        <a href="{% url 'vendor_order_verification' %}"
+               class="bg-primary/5 dark:bg-primary/10 border border-primary/20 rounded-2xl p-6 hover:bg-primary/10 transition-all group shadow-sm flex flex-col justify-center">
+                <p class="text-primary text-[10px] font-bold uppercase tracking-widest mb-2">Awaiting Verification</p>
+                <div class="flex items-center justify-between">
+                    <p class="text-3xl font-black text-primary">{{ awaiting_verification_count|default:"0" }}</p>
+                    <span class="material-symbols-outlined text-primary group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+            <a href="{% url 'vendor_acceptance_list' %}"
+                class="bg-green-500/5 dark:bg-green-500/10 border border-green-500/20 rounded-2xl p-6 hover:bg-green-500/10 transition-all group shadow-sm flex flex-col justify-center">
+                <p class="text-green-600 text-[10px] font-bold uppercase tracking-widest mb-2">Ready to Accept</p>
+                <div class="flex items-center justify-between">
+                    <p class="text-3xl font-black text-green-600">{{ pending_acceptances_count|default:"0" }}</p>
+                    <span
+                        class="material-symbols-outlined text-green-600 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mb-12">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="material-symbols-outlined text-primary font-bold">bolt</span>
+                <h3 class="text-xl font-bold">Quick Actions</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <a href="{% url 'create_optical_report' %}"
+                    class="bg-white border border-primary/10 rounded-2xl p-6 hover:border-primary/40 hover:shadow-lg transition-all group flex items-start gap-4 shadow-sm">
+                    <div
+                        class="p-4 bg-primary rounded-xl text-white shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">visibility</span>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-black text-slate-900 group-hover:text-primary transition-colors">Optical
+                            Report</h4>
+                        <p class="text-slate-500 text-sm mt-1">Create a new optical prescription report</p>
+                    </div>
+                </a>
+                <a href="{% url 'optical_report_list' %}"
+                    class="bg-white border border-primary/10 rounded-2xl p-6 hover:border-primary/40 hover:shadow-lg transition-all group flex items-start gap-4 shadow-sm">
+                    <div
+                        class="p-4 bg-slate-900 rounded-xl text-white shadow-lg shadow-slate-200 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">visibility</span>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-black text-slate-900 group-hover:text-primary transition-colors">Optical
+                            Reports</h4>
+                        <p class="text-slate-500 text-sm mt-1">View and manage all optical prescription reports</p>
+                    </div>
+                </a>
+                <a href="{% url 'vendor_order_search' %}"
+                    class="bg-white border border-primary/10 rounded-2xl p-6 hover:border-primary/40 hover:shadow-lg transition-all group flex items-start gap-4 shadow-sm">
+                    <div
+                        class="p-4 bg-green-500 rounded-xl text-white shadow-lg shadow-green-500/20 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">search</span>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-black text-slate-900 group-hover:text-primary transition-colors">Order
+                            Search</h4>
+                        <p class="text-slate-500 text-sm mt-1">Search and view all your orders</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Commission Stats -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-purple-500/10 rounded-lg">
+                        <span class="material-symbols-outlined text-purple-500 text-xl">payments</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">Commission Earnings</h3>
+                        <p class="text-xs text-slate-500">Track your verification and sales commissions</p>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">Total Earned</p>
+                    <p class="text-2xl font-black text-green-600">${{ total_commission_earned|floatformat:2 }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ paid_commissions_count }} paid commissions</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">Pending</p>
+                    <p class="text-2xl font-black text-orange-600">${{ pending_commission_amount|floatformat:2 }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ pending_commissions_count }} pending commissions</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">Approved</p>
+                    <p class="text-2xl font-black text-blue-600">${{ approved_commission_amount|floatformat:2 }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ approved_commissions_count }} approved commissions</p>
+                </div>
+                <div
+                    class="bg-purple-500/5 dark:bg-purple-500/10 border border-purple-500/20 rounded-2xl p-6 shadow-sm">
+                    <p class="text-purple-600 text-[10px] font-bold uppercase tracking-widest mb-2">Total Potential</p>
+                    <p class="text-2xl font-black text-purple-600">${{ pending_commission_amount|add:approved_commission_amount|floatformat:2 }}</p>
+                    <p class="text-xs text-slate-500 mt-1">All commission earnings</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Payment Reminders -->
+        <div class="mb-12">
+            {% include "finance/payment_reminders.html" %}
+        </div>
+
+        <!-- Customer Insights Section -->
+        <section class="mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-primary/10 rounded-lg">
+                        <span class="material-symbols-outlined text-primary text-xl">groups</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold">Top Customer Insights</h3>
+                        <p class="text-xs text-slate-500">Identifying your most valuable buyers</p>
+                    </div>
+                </div>
+                <span class="text-xs text-slate-400 font-medium">Last 10 unique buyers</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for cin in customer_insights %}
+                <div
+                    class="bg-white dark:bg-slate-900/40 border border-primary/10 rounded-2xl p-5 shadow-sm hover:border-primary/30 transition-all group overflow-hidden relative">
+                    {% if cin.is_whale %}
+                    <div
+                        class="absolute -right-6 -top-6 w-16 h-16 bg-amber-500/10 rotate-45 group-hover:bg-amber-500/20 transition-all">
+                    </div>
+                    {% endif %}
+
+                    <div class="flex justify-between items-start mb-4 relative">
+                        <div class="flex flex-col">
+                            <span class="font-bold text-slate-900 dark:text-white truncate max-w-[140px]">
+                                {{ cin.order__guest_fullname|default:"Guest User" }}
+                            </span>
+                            <span class="text-[10px] text-slate-400 truncate max-w-[140px]">{{ cin.order__contact_email
+                                }}</span>
+                        </div>
+                        <span
+                            class="px-2 py-0.5 {{ cin.badge_class }} text-[9px] font-black uppercase rounded-md tracking-tighter">
+                            {{ cin.badge }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-end justify-between relative">
+                        <div class="flex flex-col">
+                            <span
+                                class="text-[9px] text-slate-400 uppercase font-black tracking-widest mb-0.5">Orders</span>
+                            <span class="text-xl font-black text-primary">{{ cin.order_count }}</span>
+                        </div>
+                        <div class="flex flex-col items-end">
+                            <span class="text-[9px] text-slate-400 uppercase font-black tracking-widest mb-0.5">Total
+                                Spend</span>
+                            <span class="text-xl font-black text-green-600">${{ cin.total_spent|floatformat:2 }}</span>
+                        </div>
+                    </div>
+
+                    {% if cin.is_whale %}
+                    <div class="mt-4 pt-4 border-t border-primary/5 flex items-center gap-2 relative">
+                        <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+                        <span class="text-[10px] text-amber-600 font-black uppercase tracking-widest">High Value
+                            Buyer</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div
+                    class="col-span-full py-16 bg-slate-50 dark:bg-slate-900/20 rounded-2xl border-2 border-dashed border-primary/10 text-center">
+                    <div
+                        class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="material-symbols-outlined text-slate-400 text-3xl">sentiment_satisfied</span>
+                    </div>
+                    <p class="text-slate-500 font-medium">No customers yet</p>
+                    <p class="text-slate-400 text-xs mt-1">Your top buyers will appear here automatically.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section>
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold">My Product Catalog</h3>
+                <a href="{% url 'unified_product_create' %}" class="text-primary text-sm font-bold">+ Add Product</a>
+            </div>
+            <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-100 dark:bg-slate-800/50">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Product</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Category</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Price</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Stock</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Sold</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for product in products %}
+                        <tr>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-slate-800 rounded-lg overflow-hidden">
+                                        {% if product.image_url %}
+                                        <img src="{{ product.image_url }}" class="w-full h-full object-cover">
+                                        {% endif %}
+                                    </div>
+                                    <span class="font-semibold">{{ product.name }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-slate-500">{{ product.category.name }}</td>
+                            <td class="px-6 py-4 font-black text-primary">${{ product.price }}</td>
+                            <td class="px-6 py-4">
+                                {% if product.stock_quantity == 0 %}
+                                <span
+                                    class="px-2 py-1 text-[10px] font-black bg-red-600 text-white rounded-lg uppercase tracking-wider shadow-sm shadow-red-200">
+                                    Sold Out
+                                </span>
+                                {% else %}
+                                <span class="px-2 py-1 text-[10px] font-bold rounded-lg bg-green-100 text-green-600">
+                                    {{ product.stock_quantity }} in stock
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 font-bold text-slate-700">{{ product.total_sold }}</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2">
+                                    <a href="{% url 'product_edit' product.pk %}"
+                                        class="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+                                        title="Edit Product">
+                                        <span class="material-symbols-outlined text-primary text-sm">edit</span>
+                                    </a>
+                                    <a href="{% url 'product_delete' product.pk %}"
+                                        class="p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                                        title="Delete Product">
+                                        <span class="material-symbols-outlined text-red-500 text-sm">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-12 text-center text-slate-500 italic">No products yet. Start
+                                by creating one!</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endblock %}
+    </main>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        const openBtn = document.getElementById('mobile-menu-open');
+        const closeBtn = document.getElementById('mobile-menu-close');
+
+        function toggleSidebar(show) {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (show) {
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => {
+                    overlay.classList.replace('opacity-0', 'opacity-100');
+                    sidebar.classList.replace('-translate-x-full', 'translate-x-0');
+                }, 10);
+            } else {
+                sidebar.classList.replace('translate-x-0', '-translate-x-full');
+                overlay.classList.replace('opacity-100', 'opacity-0');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    document.body.style.overflow = '';
+                }, 300);
+            }
+        }
+
+        if (openBtn) openBtn.addEventListener('click', () => toggleSidebar(true));
+        if (closeBtn) closeBtn.addEventListener('click', () => toggleSidebar(false));
+        if (overlay) overlay.addEventListener('click', () => toggleSidebar(false));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                toggleSidebar(false);
+            }
+        });
+    </script>
+</body>
+
+</html>

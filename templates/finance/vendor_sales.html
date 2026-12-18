@@ -1,0 +1,91 @@
+{% extends "ecommerce/vendor_dashboard.html" %}
+
+{% block title %}My Sales - Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <!-- Header Stats -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">My Sales Performance</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Sales</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">${{ total_sales }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-green-600 dark:text-green-400">payments</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Total Invoices</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ total_count }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-blue-600 dark:text-blue-400">receipt_long</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600 dark:text-gray-400">Products Sold</p>
+                        <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ product_sales|length }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-purple-600 dark:text-purple-400">inventory_2</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Sales Table -->
+    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Product Sales Breakdown</h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50 dark:bg-gray-900/50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Product</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Quantity Sold</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Revenue</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for product in product_sales %}
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
+                        <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{{ product.product__name }}</td>
+                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">{{ product.total_quantity }}</td>
+                        <td class="px-6 py-4 font-bold text-green-600 dark:text-green-400">${{ product.total_amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="px-6 py-12 text-center">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-gray-400 text-3xl">shopping_cart</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-2">No Sales Yet</h3>
+                            <p class="text-gray-500 dark:text-gray-400 mb-6">Start making sales to see your performance here.</p>
+                            <a href="{% url 'finance_payment_form' %}" 
+                               class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all">
+                                <span class="material-symbols-outlined text-sm">add</span> Make First Sale
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

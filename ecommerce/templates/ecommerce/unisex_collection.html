@@ -1,0 +1,489 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Unisex Collection - Dr. Bile Optical</title>
+    <link rel="icon" type="image/png" href="{% static 'logo.PNG' %}">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+
+        .glow-accent {
+            box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+        }
+
+        .gradient-unisex {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6 md:px-20 py-4 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                            Dr. <span class="text-primary">Bile</span></h2>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'index' %}">Home</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'mens_collection' %}">Men</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'womens_collection' %}">Women</a>
+                        <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                            href="{% url 'unisex_collection' %}">Unisex</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'accessories_collection' %}">Accessories</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'lab_services_collection' %}">Lab Services</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'contact_page' %}">Contact</a>
+                    </nav>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    {% endif %}
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-button" class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pt-4 border-t border-primary/10">
+                <nav class="flex flex-col gap-4">
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'index' %}">Home</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'mens_collection' %}">Men</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'womens_collection' %}">Women</a>
+                    <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                        href="{% url 'unisex_collection' %}">Unisex</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'accessories_collection' %}">Accessories</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'lab_services_collection' %}">Lab Services</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'contact_page' %}">Contact</a>
+                    
+                    <!-- Mobile action buttons -->
+                    <div class="flex flex-col gap-2 pt-4 border-t border-primary/10">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard_redirect' %}"
+                            class="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            <span class="material-symbols-outlined">person</span>
+                            <span class="text-sm font-medium">Dashboard</span>
+                        </a>
+                        <a href="{% url 'view_cart' %}"
+                            class="flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors">
+                            <span class="material-symbols-outlined">shopping_cart</span>
+                            <span class="text-sm font-medium">Cart</span>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'view_cart' %}"
+                            class="flex items-center justify-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg hover:bg-slate-700 dark:hover:bg-slate-600 transition-colors">
+                            <span class="material-symbols-outlined">shopping_cart</span>
+                            <span class="text-sm font-medium">Cart</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
+            <!-- Hero Section -->
+            <section class="relative px-4 py-8 md:px-20 md:py-12 @container">
+                <div class="max-w-7xl mx-auto">
+                    <div
+                        class="relative overflow-hidden rounded-3xl gradient-unisex min-h-[300px] md:min-h-0 md:aspect-[21/9] flex items-center justify-center border border-primary/20 shadow-2xl">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent z-10">
+                        </div>
+                        <img class="absolute inset-0 w-full h-full object-cover opacity-50"
+                            data-alt="Unisex premium eyewear collection"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDl9DsUVGtf3woyoIGAQZ6Qss6QWSJhP81-o7lzUhdilXRH_aPCw_ab5Uz5KSRxNzHc6WJt7TUxCgBmPw58USJ3Ckd7WsoPARxaWD2LTX77lqpqtvhIqEc4iImyJSHjxDPCobc0AlFXDuLlVhqWkPCWGIBIcK7LZfS9wxpRAVjMY3j0hELanYreQH57pXVtRAG2GCujpeHskQsHwGOC1QMfXGR6JbesCDipL8wd8djGN3FxJBxTf2qRCnen-9vs-pEicONQF5M25c5V" />
+                        <div class="relative z-20 text-center px-6 py-12 max-w-3xl flex flex-col items-center gap-6">
+                            <span
+                                class="px-4 py-1.5 rounded-full bg-white/20 text-white text-[10px] md:text-xs font-bold tracking-widest uppercase border border-white/30">Unisex
+                                Collection</span>
+                            <h1
+                                class="text-3xl sm:text-4xl md:text-7xl font-black text-white leading-tight tracking-tight">
+                                Style <span class="text-purple-300 italic">Universal</span>
+                            </h1>
+                            <p class="text-white/90 text-sm md:text-lg max-w-xl italic font-medium">
+                                Designed for everyone, worn by everyone.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section class="px-6 md:px-20 py-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 border-b border-primary/10 pb-4">
+                        <div class="flex flex-wrap gap-4 md:gap-12 mb-4 md:mb-0">
+                            <button class="relative pb-2 md:pb-4 text-primary font-bold text-base md:text-lg border-b-2 border-primary">
+                                All Unisex
+                            </button>
+                            <button onclick="filterProducts('sunglasses')"
+                                class="relative pb-2 md:pb-4 text-slate-500 font-bold text-base md:text-lg border-b-2 border-transparent hover:text-slate-300 transition-colors">
+                                Sunglasses
+                            </button>
+                            <button onclick="filterProducts('eyeglasses')"
+                                class="relative pb-2 md:pb-4 text-slate-500 font-bold text-base md:text-lg border-b-2 border-transparent hover:text-slate-300 transition-colors">
+                                Eyeglasses
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
+                            <span class="text-slate-500 text-sm">{{ products.count }} products</span>
+                            <select id="sortSelect" class="w-full sm:w-auto border border-primary/20 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary" onchange="sortProducts()">
+                                <option value="newest">Sort by: Newest</option>
+                                <option value="price-low-high">Sort by: Price: Low to High</option>
+                                <option value="price-high-low">Sort by: Price: High to Low</option>
+                                <option value="name">Sort by: Name</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="productsGrid">
+                        {% for product in products %}
+                        <div class="product-item" 
+                             data-type="{{ product.category.name|lower }}"
+                             data-name="{{ product.name|lower }}"
+                             data-price="{{ product.price }}"
+                             data-date="{{ product.created_at|date:'Y-m-d' }}">
+                        <a href="{% url 'product_detail' product.pk %}"
+                            class="glass-card p-4 rounded-2xl flex flex-col gap-4 group cursor-pointer hover:border-primary/40 transition-all">
+                            <div class="relative aspect-square rounded-xl overflow-hidden bg-white">
+                                {% if product.thumbnail_image %}
+                                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    src="{{ product.thumbnail_image.url }}" alt="{{ product.name }}" />
+                                {% elif product.image_url %}
+                                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    src="{{ product.image_url }}" alt="{{ product.name }}" />
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-500">
+                                    <span class="material-symbols-outlined text-4xl">image</span>
+                                </div>
+                                {% endif %}
+
+                                {% if product.is_new %}
+                                <span
+                                    class="absolute top-3 left-3 bg-purple-600 text-white text-[10px] font-bold px-2 py-1 rounded">
+                                    UNISEX
+                                </span>
+                                {% endif %}
+
+                                {% if product.stock_quantity == 0 %}
+                                <div
+                                    class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
+                                    <span
+                                        class="px-4 py-2 bg-red-600 text-white text-sm font-black rounded-lg transform -rotate-12 border-2 border-white/20 shadow-xl">
+                                        SOLD OUT
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                    {{ product.category.name }}
+                                </p>
+                                <h3 class="text-slate-900 dark:text-white font-bold text-lg line-clamp-1">
+                                    {{ product.name }}
+                                </h3>
+                                <div class="flex items-baseline gap-2">
+                                    <p class="text-primary font-black text-xl">${{ product.price }}</p>
+                                    {% if product.has_discount %}
+                                    <p class="text-slate-400 text-sm line-through">
+                                        ${{ product.original_price }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full py-20 text-center">
+                            <div class="flex flex-col items-center gap-4">
+                                <span class="material-symbols-outlined text-6xl text-slate-400">shopping_bag</span>
+                                <p class="text-slate-500 text-lg font-medium">No unisex products available yet.</p>
+                                <p class="text-slate-400">Check back soon for our latest collection!</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="px-6 md:px-20 py-12 bg-gradient-to-br from-purple-50/30 to-blue-50/30">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-8 text-center">Why Choose Unisex Collection?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-purple-600 text-2xl">diversity_3</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Inclusive Design</h3>
+                            <p class="text-slate-600 dark:text-slate-300">Styles that transcend gender boundaries and celebrate individuality.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-blue-600 text-2xl">swap_horiz</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Versatile Appeal</h3>
+                            <p class="text-slate-600 dark:text-slate-300">Perfect for sharing with partners, friends, or family members.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-purple-600 text-2xl">all_inclusive</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Universal Fit</h3>
+                            <p class="text-slate-600 dark:text-slate-300">Engineered to complement diverse face shapes and sizes.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer
+            class="bg-slate-50 dark:bg-background-dark border-t border-primary/10 px-6 md:px-20 py-16 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Dr. Bile <span
+                                class="text-primary">Optical</span></h2>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed italic">
+                        See better, live better.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">public</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">alternate_email</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">link</span></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'mens_collection' %}">Men's Optics</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'womens_collection' %}">Women's Optics</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'unisex_collection' %}">Unisex Collection</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=designer-frames">Designer Frames</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=eye-exams">Eye Exams</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Support</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Shipping &amp; Returns</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Warranty Policy</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Prescription Guide</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Store Locator</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Join Future</h4>
+                    <p class="text-slate-500 text-sm mb-4">Subscribe for exclusive early access to 2026 Collection
+                        drops.</p>
+                    <div class="flex flex-col gap-3">
+                        <form id="newsletterForm" class="flex flex-col gap-3">
+                            <input
+                                class="h-12 rounded-lg bg-white dark:bg-primary/10 border-none px-4 text-sm focus:ring-1 focus:ring-primary text-slate-900 dark:text-slate-200"
+                                placeholder="Email address" type="email" name="email" required />
+                            <button
+                                type="submit"
+                                class="h-12 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-all">Subscribe</button>
+                        </form>
+                        <div id="newsletterMessage" class="text-sm text-green-600 hidden">Thank you for subscribing!</div>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="max-w-7xl mx-auto mt-16 pt-8 border-t border-primary/10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-slate-600 text-xs">2026 Dr. Bile Optical. All rights reserved. Precision Vision
+                    Technology.</p>
+                <div class="flex items-center gap-6">
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">credit_card</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">account_balance_wallet</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">shield</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            
+            if (!mobileMenu.contains(event.target) && !mobileMenuButton.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Product filtering functionality
+        function filterProducts(type) {
+            const allProducts = document.querySelectorAll('.product-item');
+            const buttons = document.querySelectorAll('[onclick^="filterProducts"]');
+            
+            // Update button styles
+            buttons.forEach(button => {
+                button.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                button.classList.add('text-slate-500', 'border-b-2', 'border-transparent');
+            });
+            
+            // Highlight active button
+            event.target.classList.remove('text-slate-500', 'border-b-2', 'border-transparent');
+            event.target.classList.add('text-primary', 'border-b-2', 'border-primary');
+            
+            // Filter products
+            let hasVisibleProducts = false;
+            allProducts.forEach(product => {
+                const productType = product.dataset.type ? product.dataset.type.toLowerCase() : '';
+                
+                if (type === 'sunglasses' && productType.includes('sunglass')) {
+                    product.style.display = 'block';
+                    hasVisibleProducts = true;
+                } else if (type === 'eyeglasses' && (productType.includes('eyeglass') || productType.includes('optical') || productType.includes('frame'))) {
+                    product.style.display = 'block';
+                    hasVisibleProducts = true;
+                } else if (type === 'all') {
+                    product.style.display = 'block';
+                    hasVisibleProducts = true;
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+        }
+
+        // Sorting functionality
+        function sortProducts() {
+            const sortValue = document.getElementById('sortSelect').value;
+            const productsGrid = document.getElementById('productsGrid');
+            const products = Array.from(productsGrid.children);
+            
+            let sortedProducts;
+            
+            switch(sortValue) {
+                case 'newest':
+                    sortedProducts = products.sort((a, b) => {
+                        const dateA = new Date(a.dataset.date);
+                        const dateB = new Date(b.dataset.date);
+                        return dateB - dateA;
+                    });
+                    break;
+                case 'price-low-high':
+                    sortedProducts = products.sort((a, b) => {
+                        const priceA = parseFloat(a.dataset.price);
+                        const priceB = parseFloat(b.dataset.price);
+                        return priceA - priceB;
+                    });
+                    break;
+                case 'price-high-low':
+                    sortedProducts = products.sort((a, b) => {
+                        const priceA = parseFloat(a.dataset.price);
+                        const priceB = parseFloat(b.dataset.price);
+                        return priceB - priceA;
+                    });
+                    break;
+                case 'name':
+                    sortedProducts = products.sort((a, b) => {
+                        const nameA = a.dataset.name;
+                        const nameB = b.dataset.name;
+                        return nameA.localeCompare(nameB);
+                    });
+                    break;
+                default:
+                    sortedProducts = products;
+            }
+            
+            // Re-append sorted products
+            productsGrid.innerHTML = '';
+            sortedProducts.forEach(product => {
+                productsGrid.appendChild(product);
+            });
+        }
+
+        // Newsletter subscription
+        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.email.value;
+            const message = document.getElementById('newsletterMessage');
+            
+            message.textContent = `Thank you for subscribing with ${email}!`;
+            message.classList.remove('hidden');
+            
+            this.email.value = '';
+            
+            setTimeout(() => {
+                message.classList.add('hidden');
+            }, 5000);
+        });
+    </script>
+</body>
+
+</html>

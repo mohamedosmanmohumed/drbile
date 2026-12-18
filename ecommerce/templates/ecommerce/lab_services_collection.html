@@ -1,0 +1,573 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Lab Services - Dr. Bile Optical</title>
+    <link rel="icon" type="image/png" href="{% static 'logo.PNG' %}">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+
+        .glow-accent {
+            box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+        }
+
+        .service-card {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2b8dee, #1e5ba8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-4 md:px-20 py-4 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                            Dr. <span class="text-primary">Bile</span></h2>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'index' %}">Home</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'mens_collection' %}">Men</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'womens_collection' %}">Women</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'unisex_collection' %}">Unisex</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'accessories_collection' %}">Accessories</a>
+                        <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                            href="{% url 'lab_services_collection' %}">Lab Services</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'contact_page' %}">Contact</a>
+                        
+                    </nav>
+                </div>
+                <div class="flex items-center gap-2 md:gap-4">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'product_form' %}"
+                        class="hidden md:flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 text-green-600 hover:bg-green-200 transition-all"
+                        title="Add New Product">
+                        <span class="material-symbols-outlined">add</span>
+                    </a>
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="hidden md:flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    {% endif %}
+                    
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-button" class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pt-4 border-t border-primary/10">
+                <nav class="flex flex-col gap-4">
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'index' %}">Home</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'mens_collection' %}">Men</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'womens_collection' %}">Women</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'unisex_collection' %}">Unisex</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'accessories_collection' %}">Accessories</a>
+                    <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                        href="{% url 'lab_services_collection' %}">Lab Services</a>
+                    
+                    <!-- Mobile action buttons -->
+                    <div class="flex flex-col gap-2 pt-4 border-t border-primary/10">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'product_form' %}"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-100 text-green-600 hover:bg-green-200 transition-all">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Product</span>
+                        </a>
+                        <a href="{% url 'dashboard_redirect' %}"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                            <span class="material-symbols-outlined">person</span>
+                            <span>Dashboard</span>
+                        </a>
+                        {% else %}
+                        
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            <!-- Hero Section -->
+            <section class="relative px-4 py-8 md:px-20 md:py-12 @container">
+                <div class="max-w-7xl mx-auto">
+                    <div
+                        class="relative overflow-hidden rounded-3xl bg-slate-900 min-h-[400px] md:min-h-0 md:aspect-[21/9] flex items-center justify-center border border-primary/20 shadow-2xl">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/40 to-transparent z-10">
+                        </div>
+                        <img class="absolute inset-0 w-full h-full object-cover opacity-60"
+                            data-alt="Professional optical laboratory services"
+                            src="{% static 'services.jpg' %}" />
+                        <div class="relative z-20 text-center px-6 py-12 max-w-4xl flex flex-col items-center gap-6">
+                            <span
+                                class="px-4 py-1.5 rounded-full bg-primary/20 text-primary text-[10px] md:text-xs font-bold tracking-widest uppercase border border-primary/30 glow-accent">Our
+                                Story</span>
+                            <h1
+                                class="text-3xl sm:text-4xl md:text-7xl font-black text-white leading-tight tracking-tight">
+                                Crafting <span class="text-primary italic">Vision</span> with Precision
+                            </h1>
+                            <p class="text-slate-300 text-sm md:text-lg max-w-2xl italic font-medium">
+                                For over two decades, we've been perfecting the art and science of optical care, 
+                                transforming vision challenges into life-changing solutions through dedication and innovation.
+                            </p>
+                            <div class="flex flex-wrap gap-4 justify-center">
+                                <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                                    <span class="material-symbols-outlined text-primary text-lg">history</span>
+                                    <span class="text-white text-sm font-medium">25+ Years Experience</span>
+                                </div>
+                                <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                                    <span class="material-symbols-outlined text-primary text-lg">people</span>
+                                    <span class="text-white text-sm font-medium">10,000+ Happy Customers</span>
+                                </div>
+                                <div class="flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                                    <span class="material-symbols-outlined text-primary text-lg">workspace_premium</span>
+                                    <span class="text-white text-sm font-medium">Expert Craftsmanship</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services Grid -->
+            <section class="px-6 md:px-20 py-16">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-4">
+                            Our <span class="gradient-text">Service Journey</span>
+                        </h2>
+                        <p class="text-slate-600 dark:text-slate-300 text-lg max-w-2xl mx-auto">
+                            Each service we offer is rooted in our commitment to excellence and personalized care for every individual's unique vision needs.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Eye Exams Service -->
+                        <div class="service-card glass-card p-8 rounded-2xl hover:border-primary/40 transition-all">
+                            <div class="feature-icon w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-primary text-3xl">visibility</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">The Foundation of Vision Care</h3>
+                            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                                Our comprehensive eye examinations are where your journey to better vision begins. 
+                                We believe that understanding your eyes is the first step in providing the perfect optical solution.
+                            </p>
+                            <div class="space-y-3">
+                                <p class="text-slate-500 dark:text-slate-400 italic text-sm">
+                                    "Every eye tells a unique story, and we're here to listen with precision tools and compassionate care."
+                                </p>
+                                <div class="flex items-center gap-2 text-primary text-sm">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    <span class="font-medium">Personalized Approach</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Lens Crafting Service -->
+                        <div class="service-card glass-card p-8 rounded-2xl hover:border-primary/40 transition-all">
+                            <div class="feature-icon w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-primary text-3xl">lens_blur</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Art of Precision Lens Making</h3>
+                            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                                Each lens we craft is a masterpiece of precision engineering. 
+                                From single vision to complex progressives, we blend technology with artisanal expertise.
+                            </p>
+                            <div class="space-y-3">
+                                <p class="text-slate-500 dark:text-slate-400 italic text-sm">
+                                    "Like a sculptor shaping stone, we carefully craft each lens to bring your world into perfect focus."
+                                </p>
+                                <div class="flex items-center gap-2 text-primary text-sm">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    <span class="font-medium">Master Craftsmanship</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Frame Adjustments Service -->
+                        <div class="service-card glass-card p-8 rounded-2xl hover:border-primary/40 transition-all">
+                            <div class="feature-icon w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-primary text-3xl">handyman</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">The Perfect Fit Philosophy</h3>
+                            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                                Your eyewear should feel like a natural extension of yourself. 
+                                Our frame adjustments ensure comfort, style, and perfect alignment work in harmony.
+                            </p>
+                            <div class="space-y-3">
+                                <p class="text-slate-500 dark:text-slate-400 italic text-sm">
+                                    "The difference between good and great eyewear lies in the details only expert hands can perfect."
+                                </p>
+                                <div class="flex items-center gap-2 text-primary text-sm">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    <span class="font-medium">Comfort Focused</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Lens Fitting -->
+                        <div class="service-card glass-card p-8 rounded-2xl hover:border-primary/40 transition-all">
+                            <div class="feature-icon w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-primary text-3xl">remove_red_eye</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Freedom in Vision</h3>
+                            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                                Contact lenses represent freedom from frames, and we help you discover that liberation safely. 
+                                Our fitting process ensures comfort without compromising eye health.
+                            </p>
+                            <div class="space-y-3">
+                                <p class="text-slate-500 dark:text-slate-400 italic text-sm">
+                                    "Experience the world without boundaries, with lenses that move with you through every moment of your day."
+                                </p>
+                                <div class="flex items-center gap-2 text-primary text-sm">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    <span class="font-medium">Lifestyle Integration</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Emergency Repairs -->
+                        <div class="service-card glass-card p-8 rounded-2xl hover:border-primary/40 transition-all">
+                            <div class="feature-icon w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-primary text-3xl">build</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Restoring Your Vision</h3>
+                            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                                When your eyewear needs urgent care, we're your trusted partners in restoration. 
+                                Every repair is a promise to get you back to seeing your best, quickly and reliably.
+                            </p>
+                            <div class="space-y-3">
+                                <p class="text-slate-500 dark:text-slate-400 italic text-sm">
+                                    "We don't just fix glasses; we restore the confidence and clarity that comes with perfect vision."
+                                </p>
+                                <div class="flex items-center gap-2 text-primary text-sm">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    <span class="font-medium">Rapid Response</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Specialized Testing -->
+                        <div class="service-card glass-card p-8 rounded-2xl hover:border-primary/40 transition-all">
+                            <div class="feature-icon w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-primary text-3xl">biotech</span>
+                            </div>
+                            <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Beyond the Surface</h3>
+                            <p class="text-slate-600 dark:text-slate-300 mb-6">
+                                Advanced diagnostic testing reveals what standard examinations might miss. 
+                                We look deeper to protect not just your vision, but your overall eye health for years to come.
+                            </p>
+                            <div class="space-y-3">
+                                <p class="text-slate-500 dark:text-slate-400 italic text-sm">
+                                    "Prevention is the best medicine, and our advanced testing is your guardian against future vision challenges."
+                                </p>
+                                <div class="flex items-center gap-2 text-primary text-sm">
+                                    <span class="material-symbols-outlined">auto_awesome</span>
+                                    <span class="font-medium">Preventive Care</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Technology Section -->
+            <section class="px-6 md:px-20 py-16 bg-primary/5">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-4">
+                            Advanced <span class="gradient-text">Technology</span>
+                        </h2>
+                        <p class="text-slate-600 dark:text-slate-300 text-lg max-w-2xl mx-auto">
+                            Equipped with state-of-the-art optical laboratory technology for precision and accuracy.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-primary text-3xl">precision_manufacturing</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Digital Surfacing</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm">Computer-controlled lens manufacturing for perfect precision</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-primary text-3xl">computer</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Automated Edging</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm">Precision cutting for perfect frame fit every time</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-primary text-3xl">analytics</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Digital Measurements</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm">Accurate measurements using advanced digital tools</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-primary text-3xl">health_and_safety</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Quality Control</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm">Rigorous testing for optimal performance and safety</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="px-6 md:px-20 py-16">
+                <div class="max-w-4xl mx-auto text-center">
+                    <div class="glass-card p-12 rounded-3xl border border-primary/20">
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-4">
+                            Begin Your <span class="gradient-text">Vision Journey</span> With Us
+                        </h2>
+                        <p class="text-slate-600 dark:text-slate-300 text-lg mb-8">
+                            Every great vision story begins with a single step. Let us be part of your journey to clearer sight, 
+                            greater comfort, and the confidence that comes with knowing your eyes are in the best hands.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <span class="material-symbols-outlined text-primary text-2xl">favorite</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Personalized Care</h3>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm">
+                                    Your vision needs are unique, and so is our approach to your care.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <span class="material-symbols-outlined text-primary text-2xl">psychology</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Expert Guidance</h3>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm">
+                                    Our experienced team guides you through every step of your vision care journey.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                                    <span class="material-symbols-outlined text-primary text-2xl">auto_awesome</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Lasting Results</h3>
+                                <p class="text-slate-600 dark:text-slate-300 text-sm">
+                                    We build lasting relationships through consistent quality and trusted care.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button class="px-8 py-4 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-all transform hover:scale-105">
+                                <span class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined">explore</span>
+                                    Discover Our Services
+                                </span>
+                            </button>
+                            <button class="px-8 py-4 bg-white dark:bg-background-dark text-primary font-bold rounded-lg border-2 border-primary hover:bg-primary/10 transition-all">
+                                <a href="{% url 'contact_page' %}" class="flex items-center gap-2 text-primary hover:text-primary/80">
+                                    <span class="material-symbols-outlined">support_agent</span>
+                                    <span>Talk to Our Team</span>
+                                </a>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer
+            class="bg-slate-50 dark:bg-background-dark border-t border-primary/10 px-6 md:px-20 py-16 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Dr. Bile <span
+                                class="text-primary">Optical</span></h2>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed italic">
+                        Precision optical services with advanced technology.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">public</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">alternate_email</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">link</span></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Services</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Eye Exams</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Lens Crafting</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Frame Adjustments</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Contact Lenses</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Emergency Repairs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Support</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Appointment Booking</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Service Pricing</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Insurance</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">FAQ</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Contact</h4>
+                    <p class="text-slate-500 text-sm mb-4">Get in touch for appointments and inquiries.</p>
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center gap-2 text-slate-500 text-sm">
+                            <span class="material-symbols-outlined text-primary">phone</span>
+                            <span>+1 234 567 8900</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-500 text-sm">
+                            <span class="material-symbols-outlined text-primary">email</span>
+                            <span>info@drbileoptical.com</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-500 text-sm">
+                            <span class="material-symbols-outlined text-primary">location_on</span>
+                            <span>123 Optical Street, City</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="max-w-7xl mx-auto mt-16 pt-8 border-t border-primary/10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-slate-600 text-xs">© 2026 Dr. Bile Optical. All rights reserved. Precision Vision
+                    Technology.</p>
+                <div class="flex items-center gap-6">
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">credit_card</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">account_balance_wallet</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">shield</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (!mobileMenuButton.contains(event.target) && !mobileMenu.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Service card animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.service-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+
+</html>

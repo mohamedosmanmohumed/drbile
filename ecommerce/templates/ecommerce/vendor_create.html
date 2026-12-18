@@ -1,0 +1,82 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% block main_content %}
+<div class="flex items-start justify-center p-6 lg:mt-10">
+    <div class="w-full max-w-xl bg-white border border-primary/10 rounded-3xl p-8 shadow-sm">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-black text-slate-900">
+                Create <span class="text-primary italic">Vendor</span>
+            </h1>
+            <p class="text-slate-500 text-sm mt-1">Add a new vendor account to your store.</p>
+        </header>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            {% if error %}
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-red-600">error</span>
+                    <p class="text-red-800 font-medium">{{ error }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- User Information -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Username *</label>
+                    <input type="text" name="username" required
+                        placeholder="vendor_username"
+                        class="w-full h-12 rounded-lg bg-primary/5 border border-primary/10 px-4 text-sm text-slate-900 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Password *</label>
+                    <input type="password" name="password" required
+                            placeholder="•••••••••"
+                            class="w-full h-12 rounded-lg bg-primary/5 border border-primary/10 px-4 text-sm text-slate-900 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Confirm Password *</label>
+                    <input type="password" name="confirm_password" required
+                            placeholder="•••••••••"
+                            class="w-full h-12 rounded-lg bg-primary/5 border border-primary/10 px-4 text-sm text-slate-900 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+                </div>
+            </div>
+            
+            <!-- Vendor Role Notice -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-blue-600 mt-0.5">info</span>
+                    <div>
+                        <h4 class="font-bold text-blue-800 mb-1">Vendor Account</h4>
+                        <p class="text-sm text-blue-700">
+                            This account will be created with VENDOR role, allowing the user to:
+                            <ul class="mt-2 list-disc list-inside text-sm text-blue-700">
+                                <li>Create and manage products</li>
+                                <li>View and process orders</li>
+                                <li>Access vendor dashboard</li>
+                                <li>Manage their inventory</li>
+                            </ul>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-4 pt-6 border-t border-slate-200 dark:border-slate-700">
+                <button type="submit"
+                    class="flex-1 h-14 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined align-middle">person_add</span>
+                    Create Vendor
+                </button>
+                <a href="{% url 'vendor_list' %}"
+                    class="flex-1 h-14 bg-slate-100 text-slate-700 font-black rounded-xl hover:bg-slate-200 transition-all text-center leading-[3.5rem]">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

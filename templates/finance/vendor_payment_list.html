@@ -1,0 +1,161 @@
+{% extends 'ecommerce/vendor_dashboard.html' %}
+
+{% block title %}Payment List | Vendor{% endblock %}
+
+{% block main_content %}
+<div class="max-w-7xl mx-auto space-y-8 pb-12">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Payment History</h1>
+            <p class="text-slate-500 text-sm mt-1">View all finance payments and invoices</p>
+        </div>
+        <a href="{% url 'finance_payment_form' %}"
+           class="px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-500/20 flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm">add</span> New Payment
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Total Invoices</p>
+            <p class="text-4xl font-black text-primary">{{ invoices.count }}</p>
+        </div>
+        <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Total Revenue</p>
+            <p class="text-4xl font-black text-green-600">{% if total_revenue == 0 %}0{% else %}${{ total_revenue|floatformat:2 }}{% endif %}</p>
+        </div>
+        <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Amount Paid</p>
+            <p class="text-4xl font-black text-blue-600">{% if total_paid == 0 %}0{% else %}${{ total_paid|floatformat:2 }}{% endif %}</p>
+        </div>
+        <div class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+            <p class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Amount Due</p>
+            <p class="text-4xl font-black text-orange-600">{% if total_due == 0 %}0{% else %}${{ total_due|floatformat:2 }}{% endif %}</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white border border-primary/10 rounded-2xl p-6 mb-6">
+        <form method="get" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500 block mb-2">Search</label>
+                    <input type="text" name="search" value="{{ request.GET.search }}" 
+                           placeholder="Invoice # or Customer Name"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500 block mb-2">Payment Method</label>
+                    <select name="payment_method" class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                        <option value="">All Methods</option>
+                        <option value="CASH" {% if request.GET.payment_method == 'CASH' %}selected{% endif %}>Cash</option>
+                        <option value="ZAAD" {% if request.GET.payment_method == 'ZAAD' %}selected{% endif %}>Zaad</option>
+                        <option value="EDAHAB" {% if request.GET.payment_method == 'EDAHAB' %}selected{% endif %}>Edahab</option>
+                        <option value="HYBRID" {% if request.GET.payment_method == 'HYBRID' %}selected{% endif %}>Hybrid</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500 block mb-2">Status</label>
+                    <select name="status" class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                        <option value="">All Status</option>
+                        <option value="PAID" {% if request.GET.status == 'PAID' %}selected{% endif %}>Paid</option>
+                        <option value="PARTIAL" {% if request.GET.status == 'PARTIAL' %}selected{% endif %}>Partial</option>
+                        <option value="UNPAID" {% if request.GET.status == 'UNPAID' %}selected{% endif %}>Unpaid</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500 block mb-2">Date Range</label>
+                    <select name="date_range" class="w-full px-4 py-3 rounded-xl border border-slate-200">
+                        <option value="">All Time</option>
+                        <option value="today" {% if request.GET.date_range == 'today' %}selected{% endif %}>Today</option>
+                        <option value="week" {% if request.GET.date_range == 'week' %}selected{% endif %}>This Week</option>
+                        <option value="month" {% if request.GET.date_range == 'month' %}selected{% endif %}>This Month</option>
+                        <option value="year" {% if request.GET.date_range == 'year' %}selected{% endif %}>This Year</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-4 mt-4">
+                <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold">Apply Filters</button>
+                <a href="{% url 'finance_vendor_payment_list' %}" class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-bold">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Invoices Table -->
+    <section>
+        <div class="bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-primary/10">
+                        <tr>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Invoice #</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Customer</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Phone Number</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Payment Method</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Total</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Paid</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Due</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Date</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Invoice</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for invoice in invoices %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4 font-black text-primary text-sm">{{ invoice.invoice_number }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-900">
+                                {{ invoice.customer_fullname|default:"N/A" }}
+                            </td>
+                            <td class="px-6 py-4 text-sm text-slate-500">{{ invoice.customer_phone|default:"-" }}</td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded-full">
+                                    {{ invoice.get_payment_method_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-sm font-bold text-slate-900">{% if invoice.total == 0 %}0{% else %}${{ invoice.total|floatformat:2 }}{% endif %}</td>
+                            <td class="px-6 py-4 text-sm font-bold text-green-600">{% if invoice.amount_paid == 0 %}0{% else %}${{ invoice.amount_paid|floatformat:2 }}{% endif %}</td>
+                            <td class="px-6 py-4 text-sm font-bold text-orange-600">{% if invoice.amount_due == 0 %}0{% else %}${{ invoice.amount_due|floatformat:2 }}{% endif %}</td>
+                            <td class="px-6 py-4">
+                                {% if invoice.status == 'PAID' %}
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">
+                                        <span class="material-symbols-outlined text-[12px]">check_circle</span> Paid
+                                    </span>
+                                {% elif invoice.status == 'PARTIAL' %}
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-100 text-orange-700 text-xs font-bold rounded-full">
+                                        <span class="material-symbols-outlined text-[12px]">pending</span> Partial
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 text-xs font-bold rounded-full">
+                                        <span class="material-symbols-outlined text-[12px]">error</span> Unpaid
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-xs text-slate-500">{{ invoice.created_at|date:"M d, Y" }}</td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'generate_invoice' invoice.id %}?autoprint=1"
+                                   class="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition-all"
+                                   target="_blank">
+                                    <span class="material-symbols-outlined text-[14px]">picture_as_pdf</span> Invoice
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="px-6 py-12 text-center">
+                                <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <span class="material-symbols-outlined text-primary text-3xl">receipt_long</span>
+                                </div>
+                                <p class="text-slate-500">No payments found.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+

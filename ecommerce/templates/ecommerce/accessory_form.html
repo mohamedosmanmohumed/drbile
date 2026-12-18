@@ -1,0 +1,277 @@
+{% extends 'ecommerce/vendor_dashboard.html' %}
+{% load static %}
+
+{% block title %}{% if editing %}Edit Accessory{% else %}Create Accessory{% endif %} | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="max-w-3xl mx-auto space-y-8 pb-12">
+    <header class="mb-8">
+        <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+            <a href="{% url 'vendor_dashboard' %}" class="hover:text-primary">Dashboard</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <a href="{% url 'product_list' %}" class="hover:text-primary">Products</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <span class="text-primary">{% if editing %}Edit{% else %}New{% endif %}</span>
+        </nav>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white">{% if editing %}Edit <span
+                class="text-primary italic">Accessory</span>{% else %}Upload <span
+                class="text-primary italic">Accessory</span>{% endif %}</h1>
+        <p class="text-slate-500 text-sm mt-1">{% if editing %}Update accessory information{% else %}Add a new optical
+            accessory to the catalog.{% endif %}</p>
+    </header>
+
+    <form method="post" enctype="multipart/form-data" id="accessory-form"
+        class="space-y-8 bg-white dark:bg-slate-900/30 border border-primary/10 rounded-3xl p-6 md:p-8 shadow-sm relative">
+        {% csrf_token %}
+
+        <!-- Accessory Basic Information -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+                <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Accessory Name</label>
+                <input type="text" name="name" id="name" required
+                    value="{% if editing %}{{ accessory.name }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="Enter accessory name">
+            </div>
+            
+            <div>
+                <label for="accessory_type" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Accessory Type</label>
+                <select name="accessory_type" id="accessory_type" required
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                    <option value="">Select Type</option>
+                    <option value="CASE" {% if editing and accessory.accessory_type == 'CASE' %}selected{% endif %}>Case</option>
+                    <option value="CLEANER" {% if editing and accessory.accessory_type == 'CLEANER' %}selected{% endif %}>Cleaner</option>
+                    <option value="CLOTH" {% if editing and accessory.accessory_type == 'CLOTH' %}selected{% endif %}>Cleaning Cloth</option>
+                    <option value="TOOL" {% if editing and accessory.accessory_type == 'TOOL' %}selected{% endif %}>Tool</option>
+                    <option value="OTHER" {% if editing and accessory.accessory_type == 'OTHER' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="compatibility" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Compatibility</label>
+                <select name="compatibility" id="compatibility" required
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                    <option value="">Select Compatibility</option>
+                    <option value="UNIVERSAL" {% if editing and accessory.compatibility == 'UNIVERSAL' %}selected{% endif %}>Universal</option>
+                    <option value="GLASSES" {% if editing and accessory.compatibility == 'GLASSES' %}selected{% endif %}>Glasses Only</option>
+                    <option value="SUNGLASSES" {% if editing and accessory.compatibility == 'SUNGLASSES' %}selected{% endif %}>Sunglasses Only</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="price" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Price ($)</label>
+                <input type="number" name="price" id="price" step="0.01" min="0" required
+                    value="{% if editing %}{{ accessory.price }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="0.00">
+            </div>
+
+            <div>
+                <label for="cost_price" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Cost Price ($)</label>
+                <input type="number" name="cost_price" id="cost_price" step="0.01" min="0"
+                    value="{% if editing and accessory.cost_price %}{{ accessory.cost_price }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="Optional - for profit calculation">
+            </div>
+
+            <div>
+                <label for="original_price" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Original Price ($)</label>
+                <input type="number" name="original_price" id="original_price" step="0.01" min="0"
+                    value="{% if editing and accessory.original_price %}{{ accessory.original_price }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="Optional - show discount">
+            </div>
+
+            <div>
+                <label for="stock_quantity" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Stock Quantity</label>
+                <input type="number" name="stock_quantity" id="stock_quantity" min="0" required
+                    value="{% if editing %}{{ accessory.stock_quantity }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="0">
+            </div>
+
+            <div>
+                <label for="is_active" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Accessory Status</label>
+                <div class="flex items-center gap-3 h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5">
+                    <input type="checkbox" name="is_active" id="is_active" value="true" 
+                        {% if editing and accessory.is_active %}checked{% endif %}
+                        class="w-4 h-4 text-primary focus:ring-primary border-primary rounded">
+                    <label for="is_active" class="text-sm text-slate-900 dark:text-white cursor-pointer">
+                        {% if editing and accessory.is_active %}Active{% else %}Activate this accessory{% endif %}
+                    </label>
+                </div>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="compatible_brands" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Compatible Brands</label>
+                <input type="text" name="compatible_brands" id="compatible_brands"
+                    value="{% if editing %}{{ accessory.compatible_brands }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="e.g., RAY-BAN, OAKLEY, GUCCI (comma separated)">
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Description</label>
+                <textarea name="description" id="description" rows="4"
+                    class="w-full rounded-2xl bg-primary/5 border border-primary/10 px-5 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+                    placeholder="Describe the accessory features, materials, and benefits...">{% if editing %}{{ accessory.description }}{% endif %}</textarea>
+            </div>
+        </div>
+
+        <!-- Images -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="thumbnail_image" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Thumbnail Image</label>
+                <div class="relative">
+                    <input type="file" name="thumbnail_image" id="thumbnail_image" accept="image/*"
+                        class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 transition-all cursor-pointer">
+                    {% if editing and accessory.thumbnail_image %}
+                    <div class="mt-2 text-xs text-slate-500">
+                        Current: {{ accessory.thumbnail_image.name }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label for="gallery_images" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gallery Images</label>
+                <div class="relative">
+                    <input type="file" name="gallery_images" id="gallery_images" accept="image/*" multiple
+                        class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 transition-all cursor-pointer">
+                    <div class="mt-2 text-xs text-slate-500">
+                        Select multiple images for gallery
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button type="submit"
+                class="w-full sm:flex-1 px-6 py-4 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">upload</span>
+                {% if editing %}
+                Update Accessory
+                {% else %}
+                Publish Accessory
+                {% endif %}
+            </button>
+            <a href="{% url 'product_list' %}"
+                class="w-full sm:w-auto px-8 py-4 text-center text-slate-500 text-sm font-bold hover:text-primary transition-all">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+<script>
+    // Check if SweetAlert is loaded
+    if (typeof Swal === 'undefined') {
+        console.error('SweetAlert is not loaded!');
+        alert('SweetAlert library not loaded. Please refresh the page.');
+    } else {
+        console.log('SweetAlert is loaded successfully');
+    }
+
+    // Simple form validation and submission
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, initializing accessory form...');
+        
+        const form = document.querySelector('form');
+        if (form) {
+            console.log('Accessory form found, adding submit handler');
+            
+            form.addEventListener('submit', function(e) {
+                console.log('Accessory form submit event triggered');
+                
+                // Simple validation
+                const name = form.querySelector('input[name="name"]').value.trim();
+                const price = form.querySelector('input[name="price"]').value.trim();
+                const originalPrice = form.querySelector('input[name="original_price"]').value.trim();
+                const accessoryType = form.querySelector('select[name="accessory_type"]').value;
+                const compatibility = form.querySelector('select[name="compatibility"]').value;
+                const stockQuantity = form.querySelector('input[name="stock_quantity"]').value.trim();
+                
+                if (!name) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Missing Accessory Name',
+                        text: 'Please enter an accessory name.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (!price || parseFloat(price) <= 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Price',
+                        text: 'Please enter a valid price greater than 0.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (originalPrice && parseFloat(originalPrice) <= 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Original Price',
+                        text: 'Original price must be greater than 0 if specified.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (originalPrice && parseFloat(originalPrice) < parseFloat(price)) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Original Price Lower Than Price',
+                        text: 'Original price should be higher than current price to show a discount.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    // Allow submission but warn user
+                }
+                
+                if (!accessoryType) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Missing Accessory Type',
+                        text: 'Please select an accessory type.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (!compatibility) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Missing Compatibility',
+                        text: 'Please select compatibility type.',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (!stockQuantity || parseInt(stockQuantity) < 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Invalid Stock Quantity',
+                        text: 'Please enter a valid stock quantity (0 or greater).',
+                        confirmButtonColor: '#3b82f6'
+                    });
+                    e.preventDefault();
+                    return false;
+                }
+                
+                console.log('Accessory validation passed, submitting normally');
+                return true;
+            });
+        } else {
+            console.error('Accessory form not found!');
+        }
+    });
+</script>

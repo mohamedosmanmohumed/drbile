@@ -1,0 +1,271 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block extra_head %}
+<!-- Re-injecting premium Tailwind config and Glassmorphism styles -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#2b8dee",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+                borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+            },
+        },
+    }
+</script>
+<style>
+    .glass-card {
+        background: rgba(43, 141, 238, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(43, 141, 238, 0.1);
+    }
+
+    .glow-accent {
+        box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block title %}Optical Reports History | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="space-y-12 pb-12">
+    <!-- Header Section -->
+    <div class="flex flex-col gap-6 mb-8">
+        <div class="flex items-center gap-6">
+            <div
+                class="p-4 bg-slate-900 text-white rounded-2xl glow-accent transition-transform hover:scale-110 duration-500">
+                <span class="material-symbols-outlined text-4xl text-primary">visibility</span>
+            </div>
+            <div>
+                <h1 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">Optical <span
+                        class="text-primary italic">Reports</span></h1>
+                <p class="text-slate-500 dark:text-slate-400 font-medium text-base md:text-lg">View and manage all optical
+                    prescription reports</p>
+            </div>
+        </div>
+        <a href="{% url 'create_optical_report' %}"
+            class="w-full md:w-auto h-14 md:h-16 px-6 md:px-10 bg-primary text-white font-black rounded-2xl flex items-center justify-center gap-3 glow-accent hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+            <span class="material-symbols-outlined font-black">add</span>
+            New Report
+        </a>
+    </div>
+
+    <!-- Search and Filters Section -->
+    <div
+        class="glass-card p-6 md:p-8 rounded-[32px] border-primary/10 shadow-xl flex flex-col md:flex-row items-center gap-6">
+        <div class="relative flex-1 group">
+            <span
+                class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-primary/60 group-focus-within:text-primary transition-colors">search</span>
+            <input type="text" id="reportSearch" placeholder="Search by patient name or phone..."
+                class="w-full h-16 pl-14 pr-6 rounded-2xl bg-white/10 dark:bg-slate-900/50 border border-primary/20 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all">
+        </div>
+        <div class="flex items-center gap-4">
+            <button
+                class="h-16 px-8 rounded-2xl glass-card border-primary/20 text-slate-600 dark:text-slate-400 font-bold hover:bg-primary/5 transition-all flex items-center gap-2">
+                <span class="material-symbols-outlined text-xl">filter_list</span>
+                Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- Reports Table Container -->
+    <div class="glass-card rounded-[32px] border-primary/10 shadow-2xl overflow-hidden mb-12 relative">
+        <div class="absolute inset-0 bg-gradient-to-tr from-primary/[0.02] to-transparent pointer-events-none"></div>
+        
+        <!-- Desktop Table View -->
+        <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1000px]">
+                <thead>
+                    <tr class="bg-primary/5 border-b border-primary/10">
+                        <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-primary">Patient
+                            Details</th>
+                        <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-primary">Date
+                            Created</th>
+                        <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-primary">OD (Right)
+                        </th>
+                        <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-primary">OS (Left)
+                        </th>
+                        <th class="px-8 py-6 text-[10px] font-black uppercase tracking-[0.2em] text-primary text-right">
+                            PD / Add</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% for report in reports %}
+                    <tr class="group hover:bg-primary/[0.03] transition-all cursor-pointer">
+                        <td class="px-8 py-8">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                                    <span class="material-symbols-outlined">person</span>
+                                </div>
+                                <div class="space-y-1">
+                                    <div
+                                        class="text-lg font-black text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                                        {{ report.full_name }}</div>
+                                    <div class="text-sm text-slate-400 font-medium">{{ report.phone_number }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-8 py-8">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-slate-400 text-sm">calendar_today</span>
+                                <span
+                                    class="text-slate-600 dark:text-slate-300 font-bold uppercase text-xs tracking-wider">{{
+                                    report.date_created|date:"M d, Y" }}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-8">
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="px-3 py-1 bg-red-500/10 text-red-600 rounded-lg text-[10px] font-black tracking-widest border border-red-500/10">SPH
+                                    {{ report.od_sphere }}</span>
+                                <span class="text-slate-400 text-xs">/</span>
+                                <span class="text-slate-600 dark:text-slate-300 font-bold text-sm">CYL {{
+                                    report.od_cylinder|default:"0.00" }}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-8">
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="px-3 py-1 bg-blue-500/10 text-blue-600 rounded-lg text-[10px] font-black tracking-widest border border-blue-500/10">SPH
+                                    {{ report.os_sphere }}</span>
+                                <span class="text-slate-400 text-xs">/</span>
+                                <span class="text-slate-600 dark:text-slate-300 font-bold text-sm">CYL {{
+                                    report.os_cylinder|default:"0.00" }}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-8 text-right">
+                            <div class="flex flex-col items-end gap-1">
+                                <span
+                                    class="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">PD:
+                                    {{ report.pupillary_distance }}mm</span>
+                                <span class="text-[10px] font-bold text-primary italic">Add: +{{
+                                    report.add_power|default:"0.00" }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-8 py-32 text-center">
+                            <div class="flex flex-col items-center gap-4">
+                                <div
+                                    class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-slate-300">
+                                    <span class="material-symbols-outlined text-4xl">folder_off</span>
+                                </div>
+                                <p class="text-slate-500 font-medium italic">No reports archived yet.</p>
+                                <a href="{% url 'create_optical_report' %}"
+                                    class="text-primary font-black uppercase text-xs tracking-widest border-b-2 border-primary mt-2">Create
+                                    Pierwszy Report</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Mobile Card View -->
+        <div class="md:hidden space-y-4 p-4">
+            {% for report in reports %}
+            <div class="bg-white dark:bg-slate-900/30 rounded-2xl p-6 border border-primary/10 shadow-sm hover:border-primary/30 transition-all">
+                <!-- Patient Header -->
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                        <span class="material-symbols-outlined">person</span>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-lg font-black text-slate-900 dark:text-white">{{ report.full_name }}</div>
+                        <div class="text-sm text-slate-400 font-medium">{{ report.phone_number }}</div>
+                    </div>
+                </div>
+                
+                <!-- Date -->
+                <div class="flex items-center gap-2 mb-4 pb-4 border-b border-primary/5">
+                    <span class="material-symbols-outlined text-slate-400 text-sm">calendar_today</span>
+                    <span class="text-slate-600 dark:text-slate-300 font-bold uppercase text-xs tracking-wider">{{
+                        report.date_created|date:"M d, Y" }}</span>
+                </div>
+                
+                <!-- Eye Measurements -->
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-red-50 dark:bg-red-500/5 rounded-xl p-4 border border-red-200 dark:border-red-800/20">
+                        <div class="text-xs font-black text-red-600 uppercase tracking-wider mb-2">Right Eye (OD)</div>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500">SPH:</span>
+                                <span class="font-bold text-red-600">{{ report.od_sphere }}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500">CYL:</span>
+                                <span class="font-bold text-red-600">{{ report.od_cylinder|default:"0.00" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 dark:bg-blue-500/5 rounded-xl p-4 border border-blue-200 dark:border-blue-800/20">
+                        <div class="text-xs font-black text-blue-600 uppercase tracking-wider mb-2">Left Eye (OS)</div>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500">SPH:</span>
+                                <span class="font-bold text-blue-600">{{ report.os_sphere }}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500">CYL:</span>
+                                <span class="font-bold text-blue-600">{{ report.os_cylinder|default:"0.00" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Info -->
+                <div class="bg-primary/5 rounded-xl p-4 border border-primary/20">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="text-xs text-slate-500 uppercase tracking-wider">PD</div>
+                            <div class="font-black text-slate-900 dark:text-white">{{ report.pupillary_distance }}mm</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-500 uppercase tracking-wider">Add</div>
+                            <div class="font-bold text-primary">+{{ report.add_power|default:"0.00" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-16">
+                <div class="w-20 h-20 rounded-full bg-slate-50 dark:bg-slate-800/50 flex items-center justify-center text-slate-300 mx-auto mb-4">
+                    <span class="material-symbols-outlined text-4xl">folder_off</span>
+                </div>
+                <p class="text-slate-500 font-medium italic">No reports archived yet.</p>
+                <a href="{% url 'create_optical_report' %}"
+                    class="text-primary font-black uppercase text-xs tracking-widest border-b-2 border-primary mt-2 inline-block">Create
+                    First Report</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple frontend search filter
+    document.getElementById('reportSearch').addEventListener('keyup', function () {
+        const query = this.value.toLowerCase();
+        const rows = document.querySelectorAll('tbody tr:not(:last-child)');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

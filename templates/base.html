@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Optical Reports{% endblock %} - Dr. Bile</title>
+    {% load static %}
+    <link rel="icon" type="image/png" href="{% static 'logo.PNG' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <a href="{% url 'optical_report_list' %}" class="text-xl font-bold text-gray-900">
+                            <span class="material-symbols-outlined align-middle">visibility</span>
+                            Optical Reports
+                        </a>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'optical_report_list' %}" class="text-gray-600 hover:text-gray-900">
+                            <span class="material-symbols-outlined">list</span>
+                            Reports
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'optical_report_list' %}" class="text-gray-600 hover:text-gray-900">
+                            <span class="material-symbols-outlined">list</span>
+                            Reports
+                        </a>
+                        <a href="{% url 'create_optical_report' %}" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90">
+                            <span class="material-symbols-outlined">add</span>
+                            New Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="py-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

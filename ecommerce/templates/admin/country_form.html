@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if country %}Edit Country{% else %}Add Country{% endif %} | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: "#2b8dee", backgroundLight: "#f6f7f8", backgroundDark: "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } }
+        }
+    </script>
+</head>
+<body class="bg-backgroundLight dark:bg-backgroundDark font-display text-slate-900 dark:text-slate-100 min-h-screen flex">
+    <aside class="w-72 border-r border-primary/10 bg-white dark:bg-slate-900/50 backdrop-blur-xl p-6 hidden lg:flex flex-col gap-8">
+        <div class="flex items-center gap-3 px-2">
+            <h2 class="text-xl font-black tracking-tight">Admin <span class="text-primary italic">Panel</span></h2>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">dashboard</span> Dashboard
+            </a>
+            <a href="{% url 'country_management' %}" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-primary text-white font-bold transition-all">
+                <span class="material-symbols-outlined">public</span> Countries
+            </a>
+            <a href="{% url 'logout_view' %}" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-all">
+                <span class="material-symbols-outlined">logout</span> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-12">
+        <header class="mb-12">
+            <div class="flex items-center gap-4 text-sm text-slate-500 mb-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-primary">Dashboard</a>
+                <span>/</span>
+                <a href="{% url 'country_management' %}" class="hover:text-primary">Countries</a>
+                <span>/</span>
+                <span class="text-slate-900 dark:text-white">{% if country %}Edit{% else %}Add{% endif %} Country</span>
+            </div>
+            <h1 class="text-3xl font-black">{% if country %}Edit Country{% else %}Add New Country{% endif %}</h1>
+            <p class="text-slate-500 text-sm mt-1">
+                {% if country %}Update country information{% else %}Add a new country to your system{% endif %}
+            </p>
+        </header>
+
+        <div class="max-w-2xl">
+            <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-8">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Country Name *</label>
+                            <input type="text" name="name" value="{% if country %}{{ country.name }}{% endif %}" required
+                                   class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white dark:bg-slate-800"
+                                   placeholder="e.g., Somalia">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Country Code *</label>
+                            <input type="text" name="code" value="{% if country %}{{ country.code }}{% endif %}" required maxlength="2"
+                                   class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white dark:bg-slate-800 uppercase"
+                                   placeholder="e.g., SO">
+                            <p class="text-xs text-slate-500 mt-1">2-letter country code (e.g., SO, US, UK)</p>
+                        </div>
+
+                        <div>
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" name="is_active" {% if country.is_active %}checked{% endif %}
+                                       class="h-4 w-4 text-primary focus:ring-primary border-primary/20 rounded">
+                                <span class="text-sm font-medium">Active</span>
+                            </label>
+                            <p class="text-xs text-slate-500 mt-1">Inactive countries won't appear in checkout options</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 mt-8">
+                        <button type="submit" 
+                                class="px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+                            {% if country %}Update Country{% else %}Add Country{% endif %}
+                        </button>
+                        <a href="{% url 'country_management' %}" 
+                           class="px-6 py-3 border border-primary/20 rounded-xl font-bold hover:bg-primary/5 transition-all">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

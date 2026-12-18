@@ -1,0 +1,183 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Commission Management</h1>
+            <p class="text-slate-500 text-sm mt-1">Manage and approve vendor commissions</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'verification_management' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Verification
+            </a>
+        </div>
+    </header>
+
+    <!-- Commission Statistics -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Pending Commissions</h3>
+                <div class="w-10 h-10 bg-yellow-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-yellow-500">pending</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-yellow-600">{{ total_pending }}</div>
+            <div class="text-sm text-slate-500 mt-1">${{ total_pending_amount|floatformat:2 }}</div>
+        </div>
+        
+        <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Approved Commissions</h3>
+                <div class="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-green-500">check_circle</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-green-600">{{ total_approved }}</div>
+            <div class="text-sm text-slate-500 mt-1">${{ total_approved_amount|floatformat:2 }}</div>
+        </div>
+        
+        <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Paid Commissions</h3>
+                <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-blue-500">payments</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-blue-600">{{ total_paid }}</div>
+            <div class="text-sm text-slate-500 mt-1">${{ total_paid_amount|floatformat:2 }}</div>
+        </div>
+        
+        <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-500">Total Vendors</h3>
+                <div class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
+                    <span class="material-symbols-outlined text-purple-500">groups</span>
+                </div>
+            </div>
+            <div class="text-2xl font-black text-purple-600">{{ vendor_stats|length }}</div>
+        </div>
+    </section>
+
+    <!-- Commission List -->
+    <section class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+        <div class="p-6 border-b border-primary/5">
+            <h2 class="text-xl font-bold mb-4">Recent Commissions</h2>
+            
+            <!-- Search and Filter -->
+            <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <div class="flex-1">
+                    <input type="text" 
+                           placeholder="Search by vendor, product, or order..." 
+                           class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary">
+                </div>
+                <select class="px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary">
+                    <option value="">All Status</option>
+                    <option value="PENDING" {% if filters.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="APPROVED" {% if filters.status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                    <option value="PAID" {% if filters.status == 'PAID' %}selected{% endif %}>Paid</option>
+                </select>
+                <select class="px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary">
+                    <option value="">All Types</option>
+                    <option value="SALE" {% if filters.type == 'SALE' %}selected{% endif %}>Sales</option>
+                    <option value="VERIFICATION" {% if filters.type == 'VERIFICATION' %}selected{% endif %}>Verification</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Commissions Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50 dark:bg-slate-800/50 border-b border-primary/5">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Commission ID</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Vendor</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Product</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Type</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Amount</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Rate</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Date</th>
+                        <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-primary/5">
+                    {% for commission in commissions %}
+                    <tr class="hover:bg-primary/[0.02] transition-colors">
+                        <td class="px-6 py-4 font-mono text-sm text-slate-900 dark:text-white">#{{ commission.id }}</td>
+                        <td class="px-6 py-4 text-sm">
+                            <div class="font-medium text-slate-900 dark:text-white">{{ commission.vendor.username }}</div>
+                            <div class="text-xs text-slate-500">{{ commission.vendor.email }}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm">
+                            {% if commission.product %}
+                                <div class="font-medium text-slate-900 dark:text-white">{{ commission.product.name }}</div>
+                                <div class="text-xs text-slate-500">{{ commission.product.category.name }}</div>
+                            {% else %}
+                                <div class="font-medium text-slate-900 dark:text-white">N/A</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-[10px] rounded-full 
+                                {% if commission.commission_type == 'SALE' %}bg-blue-500/10 text-blue-600{% endif %}
+                                {% if commission.commission_type == 'VERIFICATION' %}bg-green-500/10 text-green-600{% endif %}
+                                font-bold uppercase">
+                                {{ commission.commission_type }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 font-black text-primary">${{ commission.amount|floatformat:2 }}</td>
+                        <td class="px-6 py-4 text-sm text-slate-600">{{ commission.commission_rate }}%</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 text-[10px] rounded-full 
+                                {% if commission.status == 'PAID' %}bg-green-500/10 text-green-600 font-bold{% endif %}
+                                {% if commission.status == 'APPROVED' %}bg-blue-500/10 text-blue-600 font-bold{% endif %}
+                                {% if commission.status == 'PENDING' %}bg-yellow-500/10 text-yellow-600 font-bold{% endif %}
+                                uppercase">
+                                {{ commission.status }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-500">{{ commission.created_at|date:"M d, Y" }}</td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                {% if commission.status == 'PENDING' %}
+                                    <a href="{% url 'approve_commission' commission.id %}" 
+                                       class="px-3 py-2 bg-green-600 text-white text-xs font-bold rounded-xl hover:bg-green-700 transition-all">
+                                        Approve
+                                    </a>
+                                {% endif %}
+                                <button onclick="viewDetails({{ commission.id }})" 
+                                        class="px-3 py-2 border border-primary/20 text-slate-700 text-xs font-bold rounded-xl hover:bg-primary/5 transition-all">
+                                    Details
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="px-6 py-8 text-center text-slate-500">
+                            <div class="flex flex-col items-center">
+                                <span class="material-symbols-outlined text-4xl text-slate-300 mb-2">receipt_long</span>
+                                <p class="font-medium">No commissions found</p>
+                                <p class="text-sm">Commissions will appear here when vendors make sales</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</div>
+
+<script>
+function viewDetails(commissionId) {
+    // Implementation for viewing commission details
+    console.log('View details for commission:', commissionId);
+    // You can open a modal or navigate to a details page
+}
+</script>
+{% endblock %}

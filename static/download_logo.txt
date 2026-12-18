@@ -1,0 +1,12 @@
+# Logo Download Instructions
+
+The logo from https://i.ibb.co/6P7hGjF/logo.png needs to be downloaded manually.
+
+Please:
+1. Open your browser
+2. Go to: https://i.ibb.co/6P7hGjF/logo.png
+3. Right-click and "Save image as..."
+4. Save it as: logo.png
+5. Place it in: c:/Users/Mubar/Desktop/dr_bile/static/
+
+Once the logo.png file is in the static folder, the invoice will use it automatically.

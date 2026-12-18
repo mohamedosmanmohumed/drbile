@@ -1,0 +1,154 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Exchange Rate Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black">Exchange Rate Management</h1>
+            <p class="text-slate-500 text-sm mt-1">Manage USD to SLSH exchange rates</p>
+        </div>
+    </header>
+
+    <div class="bg-white border border-primary/10 rounded-2xl p-6 mb-8 shadow-sm">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-6">
+                <div class="text-center">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-2xl font-black">
+                        <div class="flex items-center gap-2">
+                            <input type="text" value="1" readonly
+                                class="w-16 px-3 py-2 border border-primary/20 rounded-xl bg-white text-center font-black">
+                            <span class="text-primary">USD</span>
+                        </div>
+                        <span class="text-primary">=</span>
+                        <div class="flex items-center gap-2">
+                            <input type="number" name="rate" step="0.01" min="0" required
+                                value="{{ current_rate.rate|default:'' }}"
+                                class="w-32 px-3 py-2 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-center font-black">
+                            <span class="text-primary">SLSH</span>
+                        </div>
+                    </div>
+                    <p class="text-slate-500 text-sm mt-4">Set the exchange rate for USD to Somaliland Shilling</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                    class="px-8 py-3 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+                    Update Exchange Rate
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Current Exchange Rates -->
+    <div>
+        <h2 class="text-xl font-bold mb-6">Current Exchange Rates</h2>
+        
+        <!-- Mobile Card View -->
+        <div class="lg:hidden space-y-4">
+            {% for rate in exchange_rates %}
+            <div class="bg-white border border-primary/10 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2 font-black text-lg">
+                        <span>1 USD =</span>
+                        <span class="text-primary font-black">{{ rate.rate }}</span>
+                        <span class="text-primary">SLSH</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Updated By</span>
+                        <p class="text-sm text-slate-900 font-medium">{{ rate.updated_by.username }}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Updated At</span>
+                        <p class="text-sm text-slate-900">{{ rate.updated_at|date:"Y-m-d H:i" }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 pt-3 border-t border-primary/5">
+                    <a href="{% url 'edit_exchange_rate' rate.id %}"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 font-bold rounded-lg hover:bg-blue-200 transition-all">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                        Edit
+                    </a>
+                    <form method="post" action="{% url 'delete_exchange_rate' rate.id %}" class="flex-1">
+                        {% csrf_token %}
+                        <button type="submit" 
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-red-100 text-red-700 font-bold rounded-lg hover:bg-red-200 transition-all">
+                            <span class="material-symbols-outlined text-lg">delete</span>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-16 text-center bg-white border border-primary/10 rounded-2xl">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-2xl text-slate-400">currency_exchange</span>
+                </div>
+                <h3 class="text-lg font-medium text-slate-900 mb-2">No Exchange Rates Found</h3>
+                <p class="text-slate-500">Start by setting your first exchange rate above.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Desktop Table View -->
+        <div class="hidden lg:block bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Exchange Rate
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Updated By</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Updated At</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for rate in exchange_rates %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2 font-black text-lg">
+                                    <span>1 USD =</span>
+                                    <span class="text-primary font-black">{{ rate.rate }}</span>
+                                    <span class="text-primary">SLSH</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-slate-900">{{ rate.updated_by.username }}</td>
+                            <td class="px-6 py-4 text-slate-500 text-xs">{{ rate.updated_at|date:"Y-m-d H:i" }}</td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'edit_exchange_rate' rate.id %}"
+                                    class="text-primary hover:text-primary/80 font-bold">
+                                    Edit
+                                </a>
+                                <form method="post" action="{% url 'delete_exchange_rate' rate.id %}"
+                                    class="inline ml-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-500 hover:text-red-600 font-bold">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-6 py-8 text-center text-slate-400 italic">
+                                No exchange rates found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

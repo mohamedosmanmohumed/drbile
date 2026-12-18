@@ -1,0 +1,73 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Edit Contact{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Edit Contact</h1>
+            <p class="text-slate-500 text-sm mt-1">Update contact information</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'contact_management' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Contacts
+            </a>
+        </div>
+    </header>
+
+    <section class="bg-white border border-primary/10 rounded-2xl p-6 shadow-sm">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact Name</label>
+                    <input type="text" name="name" required
+                           value="{{ form.name.value|default:'' }}"
+                           class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact Type</label>
+                    <select name="contact_type" required
+                            class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white">
+                        <option value="">Select contact type</option>
+                        <option value="PHONE" {% if form.contact_type.value == 'PHONE' %}selected{% endif %}>Phone Call</option>
+                        <option value="WHATSAPP" {% if form.contact_type.value == 'WHATSAPP' %}selected{% endif %}>WhatsApp</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact Number</label>
+                <input type="text" name="contact_number" required
+                           value="{{ form.contact_number.value|default:'' }}"
+                           class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                           placeholder="e.g., +25261345678">
+            </div>
+
+            <div class="flex items-center">
+                <input type="checkbox" name="is_active" {% if form.is_active.value %}checked{% endif %}
+                       class="h-4 w-4 text-primary focus:ring-primary border-primary/20 rounded">
+                <label class="ml-2 text-sm text-slate-700">Active</label>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-end gap-4">
+                <button type="submit" 
+                        class="px-8 py-3 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+                    <span class="material-symbols-outlined mr-2">save</span>
+                    Update Contact
+                </button>
+                <a href="{% url 'contact_management' %}" 
+                   class="px-6 py-3 border border-slate-200 text-slate-500 font-medium rounded-lg hover:bg-slate-50 transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

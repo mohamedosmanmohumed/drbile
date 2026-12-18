@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>{% block title %}Optical Reports{% endblock %} - Dr. Bile Optical</title>
+    {% load static %}
+    <link rel="icon" type="image/png" href="{% static 'logo.PNG' %}">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <a href="{% url 'optical_report_list' %}" class="text-xl font-bold text-gray-900">
+                            <span class="material-symbols-outlined align-middle">visibility</span>
+                            Dr. <span class="text-primary">Bile</span> Optical
+                        </a>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <a href="{% url 'optical_report_list' %}" class="text-gray-600 hover:text-gray-900">
+                            <span class="material-symbols-outlined">list</span>
+                            Reports
+                        </a>
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard_redirect' %}" class="text-gray-600 hover:text-gray-900">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            Dashboard
+                        </a>
+                        {% else %}
+                        <a href="{% url 'login_view' %}" class="text-gray-600 hover:text-gray-900">
+                            <span class="material-symbols-outlined">login</span>
+                            Login
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="py-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

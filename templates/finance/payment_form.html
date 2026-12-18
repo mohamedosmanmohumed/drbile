@@ -1,0 +1,1019 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { 
+                extend: { 
+                    colors: { primary: "#2b8dee", backgroundLight: "#f6f7f8", backgroundDark: "#101922" }, 
+                    fontFamily: { display: ["Inter", "sans-serif"] } 
+                } 
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-backgroundLight dark:bg-backgroundDark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+    <div class="min-h-screen flex flex-row" data-exchange-rate="{{ exchange_rate.rate }}">
+        
+        <!-- Left Column: Payment Form (40% width) -->
+        <div class="w-2/5 p-6 border-r border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="flex justify-start mb-4">
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm">
+                        <span class="material-symbols-outlined text-base">dashboard</span>
+                        Back to Dashboard
+                    </a>
+                </div>
+                <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-white text-2xl">payments</span>
+                </div>
+                <h1 class="text-2xl font-bold mb-2">Create Payment Invoice</h1>
+                <p class="text-slate-500">Select products and create invoice</p>
+            </div>
+
+            <!-- Payment Form -->
+            <form method="post" class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6" onsubmit="return validateForm()">
+                {% csrf_token %}
+                <input type="hidden" name="invoice_number" value="{{ invoice_number }}">
+                <input type="hidden" name="selected_items" id="selected-items-input">
+                
+                <!-- Invoice Info -->
+                <div class="mb-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
+                    <h3 class="font-semibold mb-3">Invoice Information</h3>
+                    
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Invoice #</label>
+                            <div class="px-3 py-2 bg-slate-100 rounded-lg text-sm font-mono">{{ invoice_number }}</div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Date</label>
+                            <div class="px-3 py-2 bg-slate-100 rounded-lg text-sm">{{ today }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Customer Name</label>
+                            <input type="text" name="customer_fullname" required
+                                class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
+                                placeholder="Full name">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Phone Number</label>
+                            <input type="tel" name="customer_phone" 
+                                class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
+                                placeholder="Phone number">
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-medium mb-1">Payment Method</label>
+                        <select name="payment_method" required
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                            <option value="">Select payment method</option>
+                            <option value="cash">Cash</option>
+                            <option value="zaad">Zaad</option>
+                            <option value="edahab">Edahab</option>
+                            <option value="hybrid">Hybrid</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Promise Date (conditional field) -->
+                    <div class="mb-4" id="promise-date-container">
+                        <label class="block text-xs font-medium mb-1">Promise Date <span class="text-red-500">*</span></label>
+                        <input type="date" name="promise_date" id="promise-date"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary">
+                        <p class="text-xs text-slate-500 mt-1">Required if amount paid is less than total</p>
+                    </div>
+                </div>
+                
+                <!-- Selected Items List -->
+                <div class="mb-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
+                    <h3 class="font-semibold mb-3">Selected Items</h3>
+                    
+                    <div id="selected-items" class="space-y-2 mb-4 min-h-[100px]">
+                        <div class="text-center text-slate-500 py-4">
+                            <span class="material-symbols-outlined text-2xl">shopping_cart</span>
+                            <p class="text-sm mt-1">Click products on the right to add them</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Calculations -->
+                <div class="mb-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl">
+                    <h3 class="font-semibold mb-3">Payment Calculations</h3>
+                    
+                    <!-- Exchange Rate Display -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Exchange Rate</label>
+                            <div class="px-3 py-2 bg-slate-100 rounded-lg text-sm">
+                                1 USD = {{ exchange_rate }} SLSH
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Subtotal (SLSH)</label>
+                            <div id="subtotal-slsh" class="px-3 py-2 bg-slate-100 rounded-lg text-sm font-mono">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Discount Section -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Discount (%)</label>
+                            <input type="number" name="discount_percent" id="discount-percentage" 
+                                min="0" max="100" step="0.1" value="0"
+                                class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
+                                placeholder="0.0">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Discount Amount ($)</label>
+                            <input type="number" name="discount_amount" id="discount-amount" 
+                                min="0" step="0.01" value="0"
+                                class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
+                                placeholder="0.00">
+                        </div>
+                    </div>
+                    
+                    <!-- VAT Section -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-medium mb-1">VAT (%)</label>
+                        <input type="number" name="vat_percent" id="vat-percentage" 
+                            min="0" max="100" step="0.1" value="0"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
+                            placeholder="0.0">
+                    </div>
+                    
+                    <!-- Amount Paid -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-medium mb-1">Amount Paid ($)</label>
+                        <input type="number" name="amount_paid" id="amount-paid" 
+                            min="0" step="0.01" value="0"
+                            class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
+                            placeholder="0.00">
+                    </div>
+                    
+                    <!-- Calculated Totals -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center py-2 border-t border-slate-200 dark:border-slate-700">
+                            <span class="text-sm">Subtotal:</span>
+                            <span id="subtotal" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm">Discount:</span>
+                            <span id="discount-display" class="font-semibold text-red-600">-$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm">VAT:</span>
+                            <span id="vat-display" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-t border-slate-200 dark:border-slate-700">
+                            <span class="font-semibold">Total:</span>
+                            <span id="total-amount" class="text-xl font-bold text-primary">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm">Amount Paid:</span>
+                            <span id="amount-paid-display" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-t border-slate-200 dark:border-slate-700">
+                            <span class="font-semibold">Remaining:</span>
+                            <span id="remaining-amount" class="font-bold text-orange-600">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm">Total (SLSH):</span>
+                            <span id="total-slsh" class="font-mono font-bold">0 SLSH</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm">Paid (SLSH):</span>
+                            <span id="paid-slsh" class="font-mono font-semibold">0 SLSH</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2">
+                            <span class="text-sm">Remaining (SLSH):</span>
+                            <span id="remaining-slsh" class="font-mono font-semibold text-orange-600">0 SLSH</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Remarks -->
+                <div class="mb-6">
+                    <label class="block text-xs font-medium mb-1">Remarks</label>
+                    <textarea name="remark" rows="3" 
+                        class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary resize-none"
+                        placeholder="Additional notes or remarks..."></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-3">
+                    <button type="submit" 
+                        class="flex-1 px-6 py-3 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors font-medium">
+                        Create Invoice
+                    </button>
+                    
+                    <button type="button" onclick="window.history.back()" 
+                        class="px-6 py-3 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                        <span class="material-symbols-outlined align-middle">arrow_back</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Column: Product Grid (60% width) -->
+        <div class="w-3/5 flex flex-col bg-slate-50 dark:bg-slate-800">
+            <!-- Top Bar: Category and Brand Filters -->
+            <div class="p-6 border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold">Select Products & Accessories</h2>
+                    <button type="button" onclick="toggleProductGrid()" 
+                        class="md:hidden px-3 py-2 bg-primary text-white rounded-lg text-sm">
+                        <span class="material-symbols-outlined align-middle">grid_view</span>
+                    </button>
+                </div>
+                
+                <!-- Section Tabs -->
+                <div class="flex gap-2 mb-4">
+                    <button type="button" onclick="switchSection('products')" 
+                        class="section-tab px-4 py-2 rounded-lg border-2 transition-all font-medium text-sm
+                        border-primary bg-primary text-white">
+                        <span class="material-symbols-outlined align-middle text-sm mr-1">visibility</span>
+                        Products
+                    </button>
+                    <button type="button" onclick="switchSection('accessories')" 
+                        class="section-tab px-4 py-2 rounded-lg border-2 transition-all font-medium text-sm
+                        border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                        <span class="material-symbols-outlined align-middle text-sm mr-1">watch</span>
+                        Accessories
+                    </button>
+                </div>
+                
+                <!-- Category Filters (First Level) -->
+                <div class="mb-4">
+                    <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Select Category</h3>
+                    <div class="overflow-x-auto pb-2">
+                        <div class="flex gap-2 min-w-max" id="category-filters">
+                            <!-- Category filters will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brand Filters (Second Level) -->
+                <div class="mb-4">
+                    <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Select Brand</h3>
+                    <div class="overflow-x-auto pb-2">
+                        <div class="flex gap-2 min-w-max" id="brand-filters">
+                            <!-- Brand filters will be populated by JavaScript based on selected category -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="mt-4">
+                    <div class="relative">
+                        <input type="text" id="product-search" 
+                            class="w-full px-4 py-3 pl-10 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:border-primary"
+                            placeholder="Search by model code or name...">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="flex-1 p-6 overflow-hidden">
+                <div id="product-grid" class="h-full overflow-y-auto">
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        <!-- Products will be loaded here via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Card Template (for JavaScript) -->
+    <template id="product-card-template">
+        <div class="product-card bg-white dark:bg-slate-900/30 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden cursor-pointer transition-all hover:shadow-lg hover:border-primary hover:scale-105 group">
+            <div class="aspect-square relative overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <img src="" alt="" class="w-full h-full object-cover">
+                <div class="stock-badge absolute top-2 left-2 px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-900/80 text-white hidden"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div class="absolute bottom-2 right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white">
+                        <span class="material-symbols-outlined text-sm">add</span>
+                    </div>
+                </div>
+            </div>
+            <div class="p-3">
+                <div class="font-bold text-sm text-primary mb-1"></div>
+                <div class="text-xs font-medium text-slate-700 dark:text-slate-300 mb-1 line-clamp-2 leading-tight"></div>
+                <div class="text-xs text-slate-600 dark:text-slate-400 mb-2"></div>
+                <div class="stock-text text-[11px] text-slate-500 dark:text-slate-400 mb-2"></div>
+                <div class="text-sm font-semibold"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Product Data as JSON -->
+    <script type="application/json" id="products-data">
+        [
+            {% for item in items %}
+            {
+                "id": {{ item.id }},
+                "name": "{{ item.name|escapejs }}",
+                "brand": "{{ item.brand|escapejs }}",
+                "model": "{{ item.model|escapejs }}",
+                "price": {{ item.current_price|floatformat:2 }},
+                "image": "{% if item.thumbnail_image %}{{ item.thumbnail_image }}{% elif item.image_url %}{{ item.image_url }}{% else %}https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?w=300&h=300&fit=crop{% endif %}",
+                "type": "{{ item.type|escapejs }}",
+                "min_price": {{ item.min_price|floatformat:2 }},
+                "stock_quantity": {{ item.stock_quantity }},
+                "category": "{{ item.category|escapejs }}",
+                "vendor": "{{ item.vendor|escapejs }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    </script>
+
+    <script>
+        // Product data from backend
+        const productsData = document.getElementById('products-data');
+        const allProducts = JSON.parse(productsData.textContent);
+
+        let selectedProducts = [];
+        let currentSection = 'products'; // 'products' or 'accessories'
+        let currentCategory = 'all';
+        let currentBrand = 'all';
+
+        // Separate products and accessories
+        const products = allProducts.filter(p => p.type === 'product');
+        const accessories = allProducts.filter(p => p.type === 'accessory');
+
+        // Get unique categories for each section
+        function getUniqueCategories(items) {
+            const categories = [...new Set(items.map(p => p.category).filter(cat => cat && cat.trim() !== ''))];
+            return categories.sort();
+        }
+
+        // Get unique brands for items in a specific category
+        function getUniqueBrands(items, category) {
+            const filteredItems = category === 'all' ? items : items.filter(p => p.category === category);
+            const brands = [...new Set(filteredItems.map(p => p.brand).filter(brand => 
+                brand && 
+                brand.trim() !== '' && 
+                brand !== 'Unknown' && 
+                brand !== 'Unbranded' &&
+                !brand.toLowerCase().includes('sunglasses') &&
+                !brand.toLowerCase().includes('optical') &&
+                !brand.toLowerCase().includes('frames') &&
+                !brand.toLowerCase().includes('glasses') &&
+                !brand.toLowerCase().includes('eyeglasses')
+            ))];
+            return brands.sort();
+        }
+
+        // Initialize the product grid
+        function initializeProductGrid() {
+            updateCategoryFilters();
+            updateBrandFilters();
+            renderProducts(products); // Start with products section
+        }
+
+        // Update category filters based on current section
+        function updateCategoryFilters() {
+            const categoryFiltersContainer = document.getElementById('category-filters');
+            const items = currentSection === 'products' ? products : accessories;
+            const categories = getUniqueCategories(items);
+            
+            categoryFiltersContainer.innerHTML = `
+                <button type="button" onclick="filterByCategory('all')" 
+                    class="category-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                    border-primary bg-primary text-white">
+                    All Categories
+                </button>
+            `;
+            
+            if (categories.length === 0) {
+                categoryFiltersContainer.innerHTML += `
+                    <div class="px-4 py-2 rounded-full border-2 border-slate-200 dark:border-slate-700 text-slate-500 text-sm">
+                        No categories available
+                    </div>
+                `;
+            } else {
+                categories.forEach(category => {
+                    categoryFiltersContainer.innerHTML += `
+                        <button type="button" onclick="filterByCategory('${category}')" 
+                            class="category-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            ${category}
+                        </button>
+                    `;
+                });
+            }
+        }
+
+        // Update brand filters based on selected category
+        function updateBrandFilters() {
+            const brandFiltersContainer = document.getElementById('brand-filters');
+            const items = currentSection === 'products' ? products : accessories;
+            const brands = getUniqueBrands(items, currentCategory);
+            
+            brandFiltersContainer.innerHTML = `
+                <button type="button" onclick="filterByBrand('all')" 
+                    class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                    border-primary bg-primary text-white">
+                    All Brands
+                </button>
+            `
+            
+            if (brands.length === 0) {
+                brandFiltersContainer.innerHTML += `
+                    <div class="px-4 py-2 rounded-full border-2 border-slate-200 dark:border-slate-700 text-slate-500 text-sm">
+                        ${currentCategory === 'all' ? 'Select a category first' : 'No brands in this category'}
+                    </div>
+                `;
+            } else {
+                brands.forEach(brand => {
+                    brandFiltersContainer.innerHTML += `
+                        <button type="button" onclick="filterByBrand('${brand}')" 
+                            class="brand-filter-btn px-4 py-2 rounded-full border-2 transition-all whitespace-nowrap font-medium text-sm
+                            border-slate-200 dark:border-slate-700 hover:border-primary/50">
+                            ${brand}
+                        </button>
+                    `;
+                });
+            }
+        }
+
+        // Switch between products and accessories sections
+        function switchSection(section) {
+            currentSection = section;
+            currentCategory = 'all'; // Reset category filter when switching sections
+            currentBrand = 'all'; // Reset brand filter when switching sections
+            
+            // Update tab styles
+            document.querySelectorAll('.section-tab').forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary', 'text-white');
+                btn.classList.add('border-slate-200', 'dark:border-slate-700');
+            });
+            
+            event.target.classList.remove('border-slate-200', 'dark:border-slate-700');
+            event.target.classList.add('border-primary', 'bg-primary', 'text-white');
+            
+            // Update filters and render items
+            updateCategoryFilters();
+            updateBrandFilters();
+            const items = section === 'products' ? products : accessories;
+            renderProducts(items);
+        }
+
+        // Filter products by category
+        function filterByCategory(category) {
+            currentCategory = category;
+            currentBrand = 'all'; // Reset brand filter when category changes
+            
+            // Update button styles
+            document.querySelectorAll('.category-filter-btn').forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary', 'text-white');
+                btn.classList.add('border-slate-200', 'dark:border-slate-700');
+            });
+            
+            event.target.classList.remove('border-slate-200', 'dark:border-slate-700');
+            event.target.classList.add('border-primary', 'bg-primary', 'text-white');
+            
+            // Update brand filters and render items
+            updateBrandFilters();
+            applyFilters();
+        }
+
+        // Filter products by brand
+        function filterByBrand(brand) {
+            currentBrand = brand;
+            
+            // Update button styles
+            document.querySelectorAll('.brand-filter-btn').forEach(btn => {
+                btn.classList.remove('border-primary', 'bg-primary', 'text-white');
+                btn.classList.add('border-slate-200', 'dark:border-slate-700');
+            });
+            
+            event.target.classList.remove('border-slate-200', 'dark:border-slate-700');
+            event.target.classList.add('border-primary', 'bg-primary', 'text-white');
+            
+            // Apply filters
+            applyFilters();
+        }
+
+        // Apply both category and brand filters
+        function applyFilters() {
+            const items = currentSection === 'products' ? products : accessories;
+            
+            let filtered = items;
+            
+            // Apply category filter
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+            
+            // Apply brand filter
+            if (currentBrand !== 'all') {
+                filtered = filtered.filter(p => p.brand === currentBrand);
+            }
+            
+            renderProducts(filtered);
+        }
+
+        // Render products in the grid
+        function renderProducts(productsToRender) {
+            const grid = document.querySelector('#product-grid .grid');
+            const template = document.getElementById('product-card-template');
+            
+            grid.innerHTML = '';
+            
+            if (productsToRender.length === 0) {
+                const sectionName = currentSection === 'products' ? 'products' : 'accessories';
+                grid.innerHTML = `<div class="col-span-full text-center text-slate-500 py-8">No ${sectionName} found</div>`;
+                return;
+            }
+            
+            productsToRender.forEach(product => {
+                const card = template.content.cloneNode(true);
+                const cardEl = card.querySelector('.product-card');
+                
+                // Set product data
+                card.querySelector('img').src = product.image;
+                card.querySelector('img').alt = product.name;
+                card.querySelector('.text-primary').textContent = product.brand;
+                card.querySelector('.font-medium').textContent = product.name;
+                card.querySelector('.text-slate-600').textContent = product.model;
+                card.querySelector('.font-semibold').textContent = `$${product.price.toFixed(2)}`;
+
+                // Stock display / out-of-stock handling
+                const stockQty = Number(product.stock_quantity ?? 0);
+                const stockTextEl = card.querySelector('.stock-text');
+                const stockBadgeEl = card.querySelector('.stock-badge');
+                stockTextEl.textContent = `Stock: ${Number.isFinite(stockQty) ? stockQty : 0}`;
+                if (!Number.isFinite(stockQty) || stockQty <= 0) {
+                    stockBadgeEl.textContent = 'Out of stock';
+                    stockBadgeEl.classList.remove('hidden');
+                    cardEl.classList.add('opacity-60', 'cursor-not-allowed');
+                    cardEl.classList.remove('hover:shadow-lg', 'hover:border-primary', 'hover:scale-105');
+                } else if (stockQty <= 5) {
+                    stockBadgeEl.textContent = `Low stock: ${stockQty}`;
+                    stockBadgeEl.classList.remove('hidden');
+                    stockBadgeEl.classList.add('bg-orange-600/90');
+                }
+                
+                // Add type indicator
+                if (product.type === 'accessory') {
+                    cardEl.classList.add('ring-1', 'ring-blue-200');
+                }
+                
+                // Add click handler
+                cardEl.addEventListener('click', () => selectProduct(product));
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Search products
+        document.getElementById('product-search').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const items = currentSection === 'products' ? products : accessories;
+            
+            let filtered = items.filter(p => 
+                p.name.toLowerCase().includes(searchTerm) || 
+                p.model.toLowerCase().includes(searchTerm) ||
+                p.brand.toLowerCase().includes(searchTerm)
+            );
+            
+            // Apply category filter
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(p => p.category === currentCategory);
+            }
+            
+            // Apply brand filter
+            if (currentBrand !== 'all') {
+                filtered = filtered.filter(p => p.brand === currentBrand);
+            }
+            
+            renderProducts(filtered);
+        });
+
+        // Select a product (show quantity dialog)
+        function selectProduct(product) {
+            const stockQty = Number(product.stock_quantity ?? 0);
+            if (!Number.isFinite(stockQty) || stockQty <= 0) {
+                alert('This item is out of stock.');
+                return;
+            }
+
+            // Check if product already selected
+            if (selectedProducts.find(p => p.id === product.id)) {
+                // If already selected, increment quantity
+                const existingProduct = selectedProducts.find(p => p.id === product.id);
+                const currentQty = existingProduct.quantity || 1;
+                if (currentQty >= stockQty) {
+                    alert(`Only ${stockQty} in stock. You cannot add more than available stock.`);
+                    return;
+                }
+                existingProduct.quantity = currentQty + 1;
+                updateOrderSummary();
+                return;
+            }
+            
+            // Show quantity selection dialog
+            showQuantityDialog(product);
+        }
+
+        // Show quantity selection dialog
+        function showQuantityDialog(product) {
+            // Create modal overlay
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 max-w-sm w-full mx-4 shadow-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="${product.image}" alt="${product.name}" class="w-12 h-12 rounded-lg object-cover">
+                        <div>
+                            <h3 class="font-semibold text-sm">${product.name}</h3>
+                            <p class="text-xs text-slate-500">${product.model}</p>
+                            <p class="text-sm font-bold text-primary">$${product.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2">Select Quantity</label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="decrementQuantity()" 
+                                class="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <span class="material-symbols-outlined">remove</span>
+                            </button>
+                            <input type="number" id="quantity-input" value="1" min="1" max="${Math.max(1, Number(product.stock_quantity ?? 0))}" 
+                                class="w-20 text-center border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2">
+                            <button type="button" onclick="incrementQuantity()" 
+                                class="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <span class="material-symbols-outlined">add</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Stock available: ${product.stock_quantity}</p>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button type="button" onclick="closeQuantityDialog()" 
+                            class="flex-1 px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800">
+                            Cancel
+                        </button>
+                        <button type="button" onclick="confirmQuantity()" 
+                            class="flex-1 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90">
+                            Add to Order
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Store current product for later use
+            modal.currentProduct = product;
+            
+            // Add to body
+            document.body.appendChild(modal);
+            
+            // Add event listeners
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    closeQuantityDialog();
+                }
+            };
+            
+            // Focus on quantity input
+            setTimeout(() => {
+                document.getElementById('quantity-input').focus();
+                document.getElementById('quantity-input').select();
+            }, 100);
+        }
+
+        // Increment quantity
+        function incrementQuantity() {
+            const input = document.getElementById('quantity-input');
+            const max = parseInt(input.max);
+            const current = parseInt(input.value) || 1;
+            if (current < max) {
+                input.value = current + 1;
+            }
+        }
+
+        // Decrement quantity
+        function decrementQuantity() {
+            const input = document.getElementById('quantity-input');
+            const current = parseInt(input.value) || 1;
+            if (current > 1) {
+                input.value = current - 1;
+            }
+        }
+
+        // Close quantity dialog
+        function closeQuantityDialog() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        // Confirm quantity and add product
+        function confirmQuantity() {
+            const modal = document.querySelector('.fixed.inset-0');
+            const product = modal.currentProduct;
+            const stockQty = Number(product.stock_quantity ?? 0);
+            if (!Number.isFinite(stockQty) || stockQty <= 0) {
+                alert('This item is out of stock.');
+                closeQuantityDialog();
+                return;
+            }
+
+            let quantity = parseInt(document.getElementById('quantity-input').value) || 1;
+            quantity = Math.max(1, Math.min(quantity, stockQty));
+            
+            // Add product with quantity
+            const productWithQuantity = {
+                ...product,
+                quantity: quantity
+            };
+            
+            selectedProducts.push(productWithQuantity);
+            updateOrderSummary();
+            
+            // Show success feedback
+            const card = document.querySelector(`[data-product-id="${product.id}"]`);
+            if (card) {
+                card.classList.add('ring-2', 'ring-green-500', 'ring-offset-2');
+                setTimeout(() => {
+                    card.classList.remove('ring-2', 'ring-green-500', 'ring-offset-2');
+                }, 1000);
+            }
+            
+            closeQuantityDialog();
+        }
+
+        function updateQuantity(index, delta) {
+            const product = selectedProducts[index];
+            if (!product) return;
+
+            const stockQty = Number(product.stock_quantity ?? 0);
+            if (!Number.isFinite(stockQty) || stockQty <= 0) {
+                alert('This item is out of stock.');
+                selectedProducts.splice(index, 1);
+                updateOrderSummary();
+                return;
+            }
+
+            const currentQty = product.quantity || 1;
+            const nextQty = currentQty + delta;
+
+            if (nextQty < 1) {
+                selectedProducts.splice(index, 1);
+                updateOrderSummary();
+                return;
+            }
+
+            if (nextQty > stockQty) {
+                alert(`Only ${stockQty} in stock. You cannot exceed available stock.`);
+                return;
+            }
+
+            product.quantity = nextQty;
+            updateOrderSummary();
+        }
+
+        function removeProduct(index) {
+            if (index < 0 || index >= selectedProducts.length) return;
+            selectedProducts.splice(index, 1);
+            updateOrderSummary();
+        }
+
+        // Payment calculation functions
+        function updateOrderSummary() {
+            const selectedItemsContainer = document.getElementById('selected-items');
+            
+            if (selectedProducts.length === 0) {
+                selectedItemsContainer.innerHTML = `
+                    <div class="text-center text-slate-500 py-4">
+                        <span class="material-symbols-outlined text-2xl">shopping_cart</span>
+                        <p class="text-sm mt-1">Click products on the right to add them</p>
+                    </div>
+                `;
+            } else {
+                selectedItemsContainer.innerHTML = '';
+                
+                selectedProducts.forEach((product, index) => {
+                    const typeIcon = product.type === 'accessory' ? 'watch' : 'visibility';
+                    const quantity = product.quantity || 1;
+                    const itemTotal = product.price * quantity;
+                    const itemHtml = `
+                        <div class="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700" data-product-id="${product.id}">
+                            <div class="flex items-center gap-3 flex-1">
+                                <div class="w-8 h-8 bg-slate-200 dark:bg-slate-700 rounded-lg overflow-hidden flex-shrink-0">
+                                    <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex flex-col gap-1">
+                                        <div class="flex items-center gap-2">
+                                            <span class="material-symbols-outlined text-xs text-slate-500">${typeIcon}</span>
+                                            <p class="font-medium text-sm leading-tight">${product.name}</p>
+                                        </div>
+                                        <p class="text-xs text-slate-500">${product.model}</p>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-xs font-medium text-slate-600">Qty: ${quantity}</span>
+                                            <span class="text-xs text-slate-400">@ $${product.price.toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="text-right">
+                                    <p class="font-semibold">$${itemTotal.toFixed(2)}</p>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="updateQuantity(${index}, -1)" class="text-slate-500 hover:text-slate-700">
+                                        <span class="material-symbols-outlined text-sm">remove</span>
+                                    </button>
+                                    <button type="button" onclick="updateQuantity(${index}, 1)" class="text-slate-500 hover:text-slate-700">
+                                        <span class="material-symbols-outlined text-sm">add</span>
+                                    </button>
+                                    <button type="button" onclick="removeProduct(${index})" class="text-red-500 hover:text-red-700">
+                                        <span class="material-symbols-outlined text-sm">delete</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    selectedItemsContainer.insertAdjacentHTML('beforeend', itemHtml);
+                });
+            }
+            
+            // Update calculations
+            updateCalculations();
+        }
+
+        function updateCalculations() {
+            const exchangeRate = parseFloat('{{ exchange_rate }}') || 1;
+            const subtotal = selectedProducts.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+            const discountPercentage = parseFloat(document.getElementById('discount-percentage').value) || 0;
+            const discountAmount = parseFloat(document.getElementById('discount-amount').value) || 0;
+            const vatPercentage = parseFloat(document.getElementById('vat-percentage').value) || 0;
+            const amountPaid = parseFloat(document.getElementById('amount-paid').value) || 0;
+            
+            // VAT first, then discount
+            const vatAmount = subtotal * (vatPercentage / 100);
+            const totalBeforeDiscount = subtotal + vatAmount;
+
+            // Calculate discount (apply AFTER VAT; percentage is of totalBeforeDiscount)
+            let finalDiscount = discountAmount;
+            if (discountAmount === 0 && discountPercentage > 0) {
+                finalDiscount = totalBeforeDiscount * (discountPercentage / 100);
+                document.getElementById('discount-amount').value = finalDiscount.toFixed(2);
+            } else if (discountAmount > 0 && discountPercentage === 0) {
+                document.getElementById('discount-percentage').value =
+                    totalBeforeDiscount > 0 ? ((discountAmount / totalBeforeDiscount) * 100).toFixed(1) : '0.0';
+            }
+
+            const total = Math.max(0, totalBeforeDiscount - finalDiscount);
+            
+            // Calculate remaining
+            const remaining = total - amountPaid;
+            
+            // Convert to SLSH
+            const subtotalSlsh = Math.round(subtotal * exchangeRate);
+            const totalSlsh = Math.round(total * exchangeRate);
+            const paidSlsh = Math.round(amountPaid * exchangeRate);
+            const remainingSlsh = Math.round(remaining * exchangeRate);
+            
+            // Update display
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('discount-display').textContent = `-$${finalDiscount.toFixed(2)}`;
+            document.getElementById('vat-display').textContent = `$${vatAmount.toFixed(2)}`;
+            document.getElementById('total-amount').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('amount-paid-display').textContent = `$${amountPaid.toFixed(2)}`;
+            document.getElementById('remaining-amount').textContent = `$${remaining.toFixed(2)}`;
+            
+            document.getElementById('subtotal-slsh').textContent = subtotalSlsh.toLocaleString();
+            document.getElementById('total-slsh').textContent = `${totalSlsh.toLocaleString()} SLSH`;
+            document.getElementById('paid-slsh').textContent = `${paidSlsh.toLocaleString()} SLSH`;
+            document.getElementById('remaining-slsh').textContent = `${remainingSlsh.toLocaleString()} SLSH`;
+            
+            // Update promise date requirement
+            const promiseDateContainer = document.getElementById('promise-date-container');
+            const promiseDateInput = document.getElementById('promise-date');
+            if (remaining > 0) {
+                promiseDateContainer.querySelector('label span').classList.remove('hidden');
+                promiseDateInput.required = true;
+            } else {
+                promiseDateContainer.querySelector('label span').classList.add('hidden');
+                promiseDateInput.required = false;
+            }
+        }
+
+        // Event listeners for calculation inputs
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeProductGrid();
+            
+            // Add event listeners for calculation fields
+            document.getElementById('discount-percentage').addEventListener('input', (e) => {
+                const subtotal = selectedProducts.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+                const vatPercentage = parseFloat(document.getElementById('vat-percentage').value) || 0;
+                const totalBeforeDiscount = subtotal + (subtotal * (vatPercentage / 100));
+                const percentage = parseFloat(e.target.value) || 0;
+                const amount = totalBeforeDiscount * (percentage / 100);
+                document.getElementById('discount-amount').value = amount.toFixed(2);
+                updateCalculations();
+            });
+            
+            document.getElementById('discount-amount').addEventListener('input', (e) => {
+                const subtotal = selectedProducts.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+                const vatPercentage = parseFloat(document.getElementById('vat-percentage').value) || 0;
+                const totalBeforeDiscount = subtotal + (subtotal * (vatPercentage / 100));
+                const amount = parseFloat(e.target.value) || 0;
+                const percentage = (amount > 0 && totalBeforeDiscount > 0) ? (amount / totalBeforeDiscount) * 100 : 0;
+                document.getElementById('discount-percentage').value = percentage.toFixed(1);
+                updateCalculations();
+            });
+            
+            document.getElementById('vat-percentage').addEventListener('input', updateCalculations);
+            document.getElementById('amount-paid').addEventListener('input', updateCalculations);
+        });
+
+        function validateForm() {
+            const customerName = document.querySelector('input[name="customer_fullname"]').value;
+            const customerPhone = document.querySelector('input[name="customer_phone"]').value;
+            const paymentMethod = document.querySelector('select[name="payment_method"]').value;
+            const amountPaid = parseFloat(document.getElementById('amount-paid').value) || 0;
+            const total = parseFloat(document.getElementById('total-amount').textContent.replace('$', '')) || 0;
+            const promiseDate = document.getElementById('promise-date').value;
+            
+            if (!customerName.trim()) {
+                alert('Please enter customer name');
+                return false;
+            }
+            
+            if (!paymentMethod) {
+                alert('Please select payment method');
+                return false;
+            }
+            
+            if (selectedProducts.length === 0) {
+                alert('Please select at least one product');
+                return false;
+            }
+            
+            // Enforce stock limits at submit-time
+            for (const p of selectedProducts) {
+                const stockQty = Number(p.stock_quantity ?? 0);
+                const qty = Number(p.quantity ?? 1);
+                if (!Number.isFinite(stockQty) || stockQty <= 0) {
+                    alert(`"${p.name}" is out of stock. Please remove it.`);
+                    return false;
+                }
+                if (!Number.isFinite(qty) || qty < 1) {
+                    alert(`Invalid quantity for "${p.name}".`);
+                    return false;
+                }
+                if (qty > stockQty) {
+                    alert(`"${p.name}" quantity (${qty}) exceeds stock (${stockQty}).`);
+                    return false;
+                }
+            }
+
+            // Persist selected items to hidden input for backend
+            const selectedItemsInput = document.getElementById('selected-items-input');
+            selectedItemsInput.value = JSON.stringify(
+                selectedProducts.map(p => ({
+                    id: p.id,
+                    type: p.type,
+                    quantity: p.quantity || 1,
+                    price: p.price
+                }))
+            );
+
+            if (amountPaid < total && !promiseDate) {
+                alert('Promise date is required when amount paid is less than total');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeProductGrid();
+        });
+    </script>
+</body>
+</html>

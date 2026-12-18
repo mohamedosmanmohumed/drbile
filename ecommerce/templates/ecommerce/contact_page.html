@@ -1,0 +1,469 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Contact Us - Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+
+        .glow-accent {
+            box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #2b8dee 0%, #1e40af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .contact-card {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .feature-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-4 md:px-20 py-4 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                            Dr. <span class="text-primary">Bile</span></h2>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'index' %}">Home</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'mens_collection' %}">Men</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'womens_collection' %}">Women</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'unisex_collection' %}">Unisex</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'accessories_collection' %}">Accessories</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'lab_services_collection' %}">Lab Services</a>
+                        <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                            href="{% url 'contact_page' %}">Contact</a>
+                    </nav>
+                </div>
+                <div class="flex items-center gap-2 md:gap-4">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'product_form' %}"
+                        class="hidden md:flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 text-green-600 hover:bg-green-200 transition-all"
+                        title="Add New Product">
+                        <span class="material-symbols-outlined">add</span>
+                    </a>
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="hidden md:flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    
+                    {% endif %}
+                    
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-button" class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pt-4 border-t border-primary/10">
+                <nav class="flex flex-col gap-4">
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'index' %}">Home</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'mens_collection' %}">Men</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'womens_collection' %}">Women</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'unisex_collection' %}">Unisex</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'accessories_collection' %}">Accessories</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'lab_services_collection' %}">Lab Services</a>
+                    <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                        href="{% url 'contact_page' %}">Contact</a>
+                    
+                    <!-- Mobile action buttons -->
+                    <div class="flex flex-col gap-2 pt-4 border-t border-primary/10">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'product_form' %}"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-100 text-green-600 hover:bg-green-200 transition-all">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Product</span>
+                        </a>
+                        <a href="{% url 'dashboard_redirect' %}"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                            <span class="material-symbols-outlined">person</span>
+                            <span>Dashboard</span>
+                        </a>
+                        {% else %}
+                        
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            <!-- Hero Section -->
+            <section class="relative px-4 py-8 md:px-20 md:py-12 @container">
+                <div class="max-w-7xl mx-auto">
+                    <div
+                        class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary/80 to-slate-900 min-h-[400px] md:min-h-0 md:aspect-[21/9] flex items-center justify-center border border-primary/20 shadow-2xl">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/60 to-transparent z-10">
+                        </div>
+                        <img class="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay"
+                            data-alt="Contact Dr. Bile Optical team"
+                            src="{% static 'contact.jpg' %}" />
+                        <div class="relative z-20 text-center px-6 py-12 max-w-4xl flex flex-col items-center gap-8">
+                            <div class="flex items-center gap-4">
+                                <div class="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border-2 border-white/30">
+                                    <span class="material-symbols-outlined text-white text-4xl">headset_mic</span>
+                                </div>
+                                <div class="text-left">
+                                    <span
+                                        class="px-4 py-2 rounded-full bg-white/20 text-white text-xs font-bold tracking-widest uppercase border border-white/30 backdrop-blur-md">24/7
+                                        Support</span>
+                                    <h1
+                                        class="text-4xl sm:text-5xl md:text-8xl font-black text-white leading-tight tracking-tight mt-2">
+                                        We're <span class="text-yellow-300 italic">Always Here</span>
+                                    </h1>
+                                </div>
+                            </div>
+                            <p class="text-white text-lg md:text-xl max-w-3xl font-medium leading-relaxed">
+                                Connect with our optical experts for personalized care, expert guidance, and the support you need on your vision journey.
+                            </p>
+                            <div class="flex flex-wrap gap-4 justify-center">
+                                <div class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                                    <span class="material-symbols-outlined text-yellow-300 text-lg">phone_in_talk</span>
+                                    <span class="text-white text-sm font-medium">Call Us Anytime</span>
+                                </div>
+                                <div class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                                    <span class="material-symbols-outlined text-green-400 text-lg">chat</span>
+                                    <span class="text-white text-sm font-medium">WhatsApp Support</span>
+                                </div>
+                                <div class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur-md rounded-full border border-white/20">
+                                    <span class="material-symbols-outlined text-blue-300 text-lg">schedule</span>
+                                    <span class="text-white text-sm font-medium">Quick Response</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Methods Section -->
+            <section class="px-6 md:px-20 py-16 bg-gradient-to-b from-white to-primary/5 dark:from-background-dark dark:to-primary/10">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-16">
+                        <div class="inline-flex items-center gap-3 px-6 py-3 bg-primary/10 rounded-full mb-6">
+                            <span class="material-symbols-outlined text-primary text-2xl">contact_support</span>
+                            <span class="text-primary font-bold text-sm uppercase tracking-wider">Multiple Contact Channels</span>
+                        </div>
+                        <h2 class="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
+                            Choose Your <span class="gradient-text">Preferred Way</span> to Connect
+                        </h2>
+                        <p class="text-slate-600 dark:text-slate-300 text-xl max-w-3xl mx-auto leading-relaxed">
+                            Whether you prefer a quick phone call or the convenience of WhatsApp messaging, we're ready to assist you with expert optical care.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-center">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl">
+                            {% for contact in contacts %}
+                            <div class="contact-card group relative overflow-hidden rounded-3xl bg-white dark:bg-background-dark border border-primary/10 shadow-xl hover:shadow-2xl transition-all duration-500">
+                                <!-- Decorative gradient overlay -->
+                                <div class="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                                
+                                <div class="relative p-8">
+                                    <div class="flex items-center justify-between mb-6">
+                                        <div class="feature-icon w-16 h-16 bg-gradient-to-br from-primary to-primary/60 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                            {% if contact.contact_type == 'PHONE' %}
+                                            <span class="material-symbols-outlined text-white text-3xl">call</span>
+                                            {% elif contact.contact_type == 'WHATSAPP' %}
+                                            <span class="material-symbols-outlined text-white text-3xl">chat</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="px-3 py-1 bg-green-100 dark:bg-green-900/30 rounded-full">
+                                            <span class="text-green-600 dark:text-green-400 text-xs font-medium">Available</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-3">
+                                        {{ contact.name }}
+                                    </h3>
+                                    
+                                    <p class="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">
+                                        {% if contact.contact_type == 'PHONE' %}
+                                        Speak directly with our optical specialists for immediate assistance and personalized advice on your vision needs.
+                                        {% elif contact.contact_type == 'WHATSAPP' %}
+                                        Connect instantly on WhatsApp for quick responses, photo sharing, and convenient messaging with our expert team.
+                                        {% endif %}
+                                    </p>
+                                    
+                                    <div class="space-y-4">
+                                        <div class="p-4 bg-gradient-to-r from-primary/5 to-primary/10 rounded-xl border border-primary/20">
+                                            <div class="flex items-center justify-between mb-3">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-10 h-10 bg-white dark:bg-background-dark rounded-lg flex items-center justify-center shadow-sm">
+                                                        {% if contact.contact_type == 'PHONE' %}
+                                                        <span class="material-symbols-outlined text-primary">call</span>
+                                                        {% elif contact.contact_type == 'WHATSAPP' %}
+                                                        <span class="material-symbols-outlined text-primary">chat</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div>
+                                                        <span class="text-slate-900 dark:text-white font-semibold text-sm">
+                                                            {{ contact.get_contact_type_display }}
+                                                        </span>
+                                                        <p class="text-slate-500 dark:text-slate-400 text-xs">Direct line</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-slate-600 dark:text-slate-300 font-mono text-sm">
+                                                    {{ contact.contact_number }}
+                                                </span>
+                                                {% if contact.contact_type == 'PHONE' %}
+                                                <a href="tel:{{ contact.contact_number }}" 
+                                                   class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 transition-all transform hover:scale-105 shadow-lg">
+                                                    <span class="material-symbols-outlined">phone_in_talk</span>
+                                                    <span>Call Now</span>
+                                                </a>
+                                                {% elif contact.contact_type == 'WHATSAPP' %}
+                                                <a href="https://wa.me/{{ contact.contact_number|cut:'+' }}" target="_blank"
+                                                   class="inline-flex items-center gap-2 px-5 py-2.5 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-all transform hover:scale-105 shadow-lg">
+                                                    <span class="material-symbols-outlined">chat</span>
+                                                    <span>WhatsApp</span>
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg">
+                                            <span class="text-slate-600 dark:text-slate-400 text-sm flex items-center gap-2">
+                                                <span class="material-symbols-outlined text-primary text-lg">schedule</span>
+                                                Available Hours
+                                            </span>
+                                            <span class="text-slate-900 dark:text-white font-medium text-sm">Sat-Fri: 8AM-9PM</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-span-full py-20 text-center">
+                                <div class="flex flex-col items-center gap-6 max-w-md mx-auto">
+                                    <div class="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-5xl text-slate-400">phone_disabled</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">No Contacts Available</h3>
+                                        <p class="text-slate-500">We're currently updating our contact information. Please check back soon or try alternative methods.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Additional Info Section -->
+            <section class="px-6 md:px-20 py-16 bg-primary/5">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex justify-center">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-20 max-w-2xl">
+                            <div class="text-center">
+                                <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+           
+                                    <span class="material-symbols-outlined text-primary text-4xl">schedule</span>
+                                </div>
+                                <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Quick Response Time</h3>
+                                <p class="text-slate-600 dark:text-slate-300 text-lg leading-relaxed">
+                                    We strive to respond to all inquiries within 2 hours during business hours.
+                                </p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <span class="material-symbols-outlined text-primary text-4xl">language</span>
+                                </div>
+                                <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-6">Multi-Language Support</h3>
+                                <p class="text-slate-600 dark:text-slate-300 text-lg leading-relaxed">
+                                    Our team speaks multiple languages to serve our diverse community better.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer
+            class="bg-slate-50 dark:bg-background-dark border-t border-primary/10 px-6 md:px-20 py-16 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Dr. Bile <span
+                                class="text-primary">Optical</span></h2>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed italic">
+                        Always here to support your vision needs.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">public</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">alternate_email</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">link</span></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'index' %}">Home</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'lab_services_collection' %}">Lab Services</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'accessories_collection' %}">Accessories</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'mens_collection' %}">Men's Collection</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'womens_collection' %}">Women's Collection</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Support</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Contact Support</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">FAQ</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Location</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Office Hours</h4>
+                    <div class="space-y-2 text-slate-600 text-sm">
+                        <p>Monday - Friday: 9:00 AM - 7:00 PM</p>
+                        <p>Saturday: 10:00 AM - 4:00 PM</p>
+                        <p>Sunday: Closed</p>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="max-w-7xl mx-auto mt-16 pt-8 border-t border-primary/10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-slate-600 text-xs">© 2026 Dr. Bile Optical. All rights reserved. Precision Vision
+                    Technology.</p>
+                <div class="flex items-center gap-6">
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">credit_card</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">account_balance_wallet</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">shield</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (!mobileMenuButton.contains(event.target) && !mobileMenu.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Contact card animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.contact-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+
+</html>

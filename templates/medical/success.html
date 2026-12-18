@@ -1,0 +1,86 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block extra_head %}
+<!-- Re-injecting premium Tailwind config and Glassmorphism styles -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#2b8dee",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+                borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+            },
+        },
+    }
+</script>
+<style>
+    .glass-card {
+        background: rgba(43, 141, 238, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(43, 141, 238, 0.1);
+    }
+
+    .glow-accent {
+        box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block title %}Report Finalized | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="min-h-[60vh] flex items-center justify-center py-20">
+    <div class="max-w-xl w-full">
+        <div
+            class="glass-card p-12 rounded-[48px] border-primary/10 shadow-2xl relative overflow-hidden text-center group">
+            <!-- Decoration -->
+            <div
+                class="absolute -right-20 -top-20 w-60 h-60 bg-primary/10 rounded-full blur-[60px] group-hover:scale-125 transition-transform duration-1000">
+            </div>
+
+            <!-- Success Icon -->
+            <div class="relative z-10 mb-8 inline-flex items-center justify-center">
+                <div class="w-24 h-24 rounded-full bg-green-500/20 text-green-500 animate-pulse absolute blur-xl"></div>
+                <div
+                    class="w-24 h-24 rounded-full bg-slate-900 border border-primary/20 flex items-center justify-center text-primary relative z-10 glow-accent group-hover:rotate-[360deg] transition-transform duration-1000">
+                    <span class="material-symbols-outlined text-5xl">task_alt</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="relative z-10 space-y-4">
+                <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight italic">
+                    Report <span class="text-primary">Archived</span>
+                </h1>
+                <p class="text-slate-500 dark:text-slate-400 font-medium text-lg leading-relaxed">
+                    The optical prescription has been precisely recorded and is now available in the clinical archives.
+                </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="relative z-10 mt-12 space-y-4">
+                <a href="{% url 'optical_report_list' %}"
+                    class="w-full h-16 bg-primary text-white font-black rounded-2xl flex items-center justify-center gap-3 glow-accent hover:bg-primary/90 transition-all shadow-xl shadow-primary/20 group">
+                    View Report List
+                    <span
+                        class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                </a>
+                <a href="{% url 'create_optical_report' %}"
+                    class="w-full h-16 glass-card border-primary/20 text-slate-600 dark:text-slate-300 font-black rounded-2xl flex items-center justify-center gap-3 hover:bg-primary/5 transition-all uppercase text-xs tracking-[0.2em]">
+                    New Patient File
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

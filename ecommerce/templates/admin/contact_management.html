@@ -1,0 +1,192 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Admin Contact Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black">Admin Contact Management</h1>
+            <p class="text-slate-500 text-sm mt-1">Manage phone numbers and WhatsApp contacts for customer verification
+            </p>
+        </div>
+    </header>
+
+    <div class="bg-white border border-primary/10 rounded-2xl p-6 mb-8 shadow-sm">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact
+                        Name</label>
+                    <input type="text" name="name" required
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact
+                        Type</label>
+                    <select name="contact_type" required
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white">
+                        <option value="">Select contact type</option>
+                        <option value="PHONE">Phone Call</option>
+                        <option value="WHATSAPP">WhatsApp</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact
+                    Number</label>
+                <input type="text" name="contact_number" required
+                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                    placeholder="e.g., +25261345678">
+            </div>
+
+            <div class="flex items-center">
+                <input type="checkbox" name="is_active" {% if contact.is_active %}checked{% endif %}
+                    class="h-4 w-4 text-primary focus:ring-primary border-primary/20 rounded">
+                <label class="ml-2 text-sm text-slate-700">Active</label>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                    class="px-8 py-3 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+                    {% if contact %}Update Contact{% else %}Add Contact{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Current Contacts -->
+    <div>
+        <h2 class="text-xl font-bold mb-6">Current Contacts</h2>
+        
+        <!-- Mobile Card View -->
+        <div class="lg:hidden space-y-4">
+            {% for contact in contacts %}
+            <div class="bg-white border border-primary/10 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900 text-lg">{{ contact.name }}</h3>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary font-bold">
+                                {{ contact.get_contact_type_display }}
+                            </span>
+                            {% if contact.is_active %}
+                            <span class="px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-600 font-bold">
+                                Active
+                            </span>
+                            {% else %}
+                            <span class="px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-600 font-bold">
+                                Inactive
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-slate-400 text-lg">phone</span>
+                        <span class="font-semibold text-slate-900">{{ contact.contact_number }}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-slate-400 text-lg">schedule</span>
+                        <span class="text-sm text-slate-500">{{ contact.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 pt-3 border-t border-primary/5">
+                    <a href="{% url 'edit_admin_contact' contact.id %}"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 font-bold rounded-lg hover:bg-blue-200 transition-all">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                        Edit
+                    </a>
+                    <form method="post" action="{% url 'delete_admin_contact' contact.id %}" class="flex-1">
+                        {% csrf_token %}
+                        <button type="submit" 
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-red-100 text-red-700 font-bold rounded-lg hover:bg-red-200 transition-all">
+                            <span class="material-symbols-outlined text-lg">delete</span>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-16 text-center bg-white border border-primary/10 rounded-2xl">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-2xl text-slate-400">contacts</span>
+                </div>
+                <h3 class="text-lg font-medium text-slate-900 mb-2">No Contacts Found</h3>
+                <p class="text-slate-500">Start by adding your first contact above.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Desktop Table View -->
+        <div class="hidden lg:block bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Name</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Type</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Number</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Created</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for contact in contacts %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4 font-semibold text-slate-900">{{ contact.name }}</td>
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary font-bold">
+                                    {{ contact.get_contact_type_display }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 font-semibold">{{ contact.contact_number }}</td>
+                            <td class="px-6 py-4">
+                                {% if contact.is_active %}
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-600 font-bold">
+                                    Active
+                                </span>
+                                {% else %}
+                                <span class="px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-600 font-bold">
+                                    Inactive
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-slate-500 text-xs">{{ contact.created_at|date:"Y-m-d H:i" }}</td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'edit_admin_contact' contact.id %}"
+                                    class="text-primary hover:text-primary/80 font-bold">
+                                    Edit
+                                </a>
+                                <form method="post" action="{% url 'delete_admin_contact' contact.id %}"
+                                    class="inline ml-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-500 hover:text-red-600 font-bold">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-slate-400 italic">
+                                No contacts found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,732 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>{% block title %}Dr. Bile Optical | Precision Vision{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'logo.PNG' %}">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+
+        .glow-accent {
+            box-shadow: 0 0 15px rgba(43, 141, 238, 0.3);
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .product-card-horizontal {
+            flex: 0 0 280px;
+            min-width: 280px;
+        }
+
+        @media (min-width: 768px) {
+            .product-card-horizontal {
+                flex: 0 0 320px;
+                min-width: 320px;
+            }
+        }
+
+        .scroll-container {
+            position: relative;
+        }
+
+        .scroll-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background: rgba(43, 141, 238, 0.9);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .scroll-button:hover {
+            background: rgba(43, 141, 238, 1);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .scroll-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+        }
+
+        .scroll-button.left {
+            left: -20px;
+        }
+
+        .scroll-button.right {
+            right: -20px;
+        }
+
+        @media (max-width: 767px) {
+            .scroll-button {
+                display: none;
+            }
+            
+            .product-card-horizontal {
+                flex: 0 0 240px;
+                min-width: 240px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-4 md:px-20 py-4 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                            Dr. <span class="text-primary">Bile</span></h2>
+                    </div>
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                            href="{% url 'index' %}">Home</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'mens_collection' %}">Men</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'womens_collection' %}">Women</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'unisex_collection' %}">Unisex</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'accessories_collection' %}">Accessories</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'lab_services_collection' %}">Lab Services</a>
+                        <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                            href="{% url 'contact_page' %}">Contact</a>
+                    </nav>
+                </div>
+                <div class="flex items-center gap-2 md:gap-4">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'product_form' %}"
+                        class="hidden md:flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 text-green-600 hover:bg-green-200 transition-all"
+                        title="Add New Product">
+                        <span class="material-symbols-outlined">add</span>
+                    </a>
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="hidden md:flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    {% endif %}
+                    
+                    <!-- Mobile menu button -->
+                    <button id="mobile-menu-button" class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 pt-4 border-t border-primary/10">
+                <nav class="flex flex-col gap-4">
+                    <a class="text-sm font-semibold text-primary border-b-2 border-primary pb-1"
+                        href="{% url 'index' %}">Home</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'mens_collection' %}">Men</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'womens_collection' %}">Women</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'unisex_collection' %}">Unisex</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'accessories_collection' %}">Accessories</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'lab_services_collection' %}">Lab Services</a>
+                    <a class="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-primary transition-colors"
+                        href="{% url 'contact_page' %}">Contact</a>
+                    
+                    <!-- Mobile action buttons -->
+                    <div class="flex flex-col gap-2 pt-4 border-t border-primary/10">
+                        {% if user.is_authenticated %}
+                        <a href="{% url 'product_form' %}"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-100 text-green-600 hover:bg-green-200 transition-all">
+                            <span class="material-symbols-outlined">add</span>
+                            <span>Add Product</span>
+                        </a>
+                        <a href="{% url 'dashboard_redirect' %}"
+                            class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                            <span class="material-symbols-outlined">person</span>
+                            <span>Dashboard</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            {% block content %} {% endblock %}
+            
+            {% block hero_section %}
+            <!-- Hero Section -->
+            <section class="relative px-4 py-8 md:px-20 md:py-12 @container">
+                <div class="max-w-7xl mx-auto">
+                    <div
+                        class="relative overflow-hidden rounded-3xl bg-slate-900 min-h-[300px] md:min-h-0 md:aspect-[21/9] flex items-center justify-center border border-primary/20 shadow-2xl">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/40 to-transparent z-10">
+                        </div>
+                        <img class="absolute inset-0 w-full h-full object-cover opacity-60"
+                            data-alt="Home page hero image"
+                            src="/static/home.jpg" />
+                        <div class="relative z-20 text-center px-6 py-12 max-w-3xl flex flex-col items-center gap-6">
+                            <span
+                                class="px-4 py-1.5 rounded-full bg-primary/20 text-primary text-[10px] md:text-xs font-bold tracking-widest uppercase border border-primary/30 glow-accent">Precision
+                                Optics 2026</span>
+                            <h1
+                                class="text-3xl sm:text-4xl md:text-7xl font-black text-white leading-tight tracking-tight">
+                                Vision for the <span class="text-primary italic">Future</span>
+                            </h1>
+                            <p class="text-slate-300 text-sm md:text-lg max-w-xl italic font-medium">
+                                See better, live better.
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center gap-4 mt-4">
+                                <a href="{% url 'mens_collection' %}"
+                                    class="h-12 md:h-14 px-8 md:px-10 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all glow-accent text-sm md:text-base inline-flex items-center justify-center">
+                                    Shop Men's Collection
+                                </a>
+                                <a href="{% url 'womens_collection' %}"
+                                    class="h-12 md:h-14 px-8 md:px-10 bg-white/10 backdrop-blur-md text-white font-bold rounded-xl border border-white/20 hover:bg-white/20 transition-all text-sm md:text-base inline-flex items-center justify-center">
+                                    Shop Women's Collection
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endblock %}
+
+            
+            {% block featured_products %}
+            <!-- Featured Products Section -->
+            <section class="px-6 md:px-20 py-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex items-center justify-between mb-8 border-b border-primary/10 pb-4">
+                        <div class="flex gap-12">
+                            <button onclick="filterProducts('men')" class="relative pb-4 text-primary font-bold text-lg border-b-2 border-primary">
+                                Men's Selection
+                            </button>
+                            <button onclick="filterProducts('women')"
+                                class="relative pb-4 text-slate-500 font-bold text-lg border-b-2 border-transparent hover:text-slate-300 transition-colors">
+                                Women's Selection
+                            </button>
+                        </div>
+                        <a class="text-primary text-sm font-semibold flex items-center gap-2 group" href="{% url 'product_list' %}">
+                            View All Series <span
+                                class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </a>
+                    </div>
+                    <div class="scroll-container">
+                        <button class="scroll-button left" onclick="scrollProducts('left', 'productsGrid')" id="productsLeftBtn">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <button class="scroll-button right" onclick="scrollProducts('right', 'productsGrid')" id="productsRightBtn">
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                        <div class="flex overflow-x-auto gap-6 pb-4 scrollbar-hide" id="productsGrid" style="scrollbar-width: none; -ms-overflow-style: none;">
+                        {% for product in products %}
+                        <div class="product-item product-card-horizontal" data-gender="{{ product.gender }}">
+                        <a href="{% url 'product_detail' product.pk %}"
+                            class="glass-card p-4 rounded-2xl flex flex-col gap-4 group cursor-pointer hover:border-primary/40 transition-all">
+                            <div class="relative aspect-square rounded-xl overflow-hidden bg-white">
+                                {% if product.thumbnail_image %}
+                                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    src="{{ product.thumbnail_image.url }}" alt="{{ product.name }}" />
+                                {% elif product.image_url %}
+                                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    src="{{ product.image_url }}" alt="{{ product.name }}" />
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-500">
+                                    <span class="material-symbols-outlined text-4xl">image</span>
+                                </div>
+                                {% endif %}
+
+                                {% if product.is_new %}
+                                <span
+                                    class="absolute top-3 left-3 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded">
+                                    NEW
+                                </span>
+                                {% endif %}
+
+                                {% if product.has_discount %}
+                                <span
+                                    class="absolute top-3 right-3 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded">
+                                    -{{ product.discount_percentage }}%
+                                </span>
+                                {% endif %}
+
+                                {% if product.stock_quantity == 0 %}
+                                <div
+                                    class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
+                                    <span
+                                        class="px-4 py-2 bg-red-600 text-white text-sm font-black rounded-lg transform -rotate-12 border-2 border-white/20 shadow-xl">
+                                        SOLD OUT
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                    {{ product.category.name }}
+                                </p>
+                                <h3 class="text-slate-900 dark:text-white font-bold text-lg line-clamp-1">
+                                    {{ product.name }}
+                                </h3>
+                                <div class="flex items-baseline gap-2">
+                                    <p class="text-primary font-black text-xl">${{ product.price }}</p>
+                                    {% if product.has_discount and product.original_price %}
+                                    <p class="text-slate-400 text-sm line-through">
+                                        ${{ product.original_price }}
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full py-20 text-center">
+                            <p class="text-slate-500">No products available yet.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+            {% endblock %}
+
+            <!-- Featured Accessories Section -->
+            {% block featured_accessories %}
+            <section class="px-6 md:px-20 py-12">
+                <div class="max-w-7xl mx-auto">
+                    <div class="flex items-center justify-between mb-8 border-b border-primary/10 pb-4">
+                        <div class="flex gap-12">
+                            <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Featured Accessories</h2>
+                        </div>
+                        <a class="text-primary text-sm font-semibold flex items-center gap-2 group" href="{% url 'product_list' %}?category=accessories">
+                            View All Accessories <span
+                                class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </a>
+                    </div>
+                    <div class="scroll-container">
+                        <button class="scroll-button left" onclick="scrollProducts('left', 'accessoriesGrid')" id="accessoriesLeftBtn">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <button class="scroll-button right" onclick="scrollProducts('right', 'accessoriesGrid')" id="accessoriesRightBtn">
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                        <div class="flex overflow-x-auto gap-6 pb-4 scrollbar-hide" id="accessoriesGrid" style="scrollbar-width: none; -ms-overflow-style: none;">
+                        {% for accessory in accessories %}
+                        <div class="accessory-item product-card-horizontal">
+                        <a href="{% url 'product_detail' accessory.pk %}"
+                            class="glass-card p-4 rounded-2xl flex flex-col gap-4 group cursor-pointer hover:border-primary/40 transition-all">
+                            <div class="relative aspect-square rounded-xl overflow-hidden bg-white">
+                                {% if accessory.thumbnail_image %}
+                                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    src="{{ accessory.thumbnail_image.url }}" alt="{{ accessory.name }}" />
+                                {% elif accessory.image_url %}
+                                <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    src="{{ accessory.image_url }}" alt="{{ accessory.name }}" />
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-500">
+                                    <span class="material-symbols-outlined text-4xl">cases</span>
+                                </div>
+                                {% endif %}
+
+                                {% if accessory.is_new %}
+                                <span
+                                    class="absolute top-3 left-3 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded">
+                                    NEW
+                                </span>
+                                {% endif %}
+
+                                {% if accessory.original_price and accessory.original_price > accessory.price %}
+                                <span
+                                    class="absolute top-3 right-3 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded">
+                                    DISCOUNT
+                                </span>
+                                {% endif %}
+
+                                {% if accessory.stock_quantity == 0 %}
+                                <div
+                                    class="absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
+                                    <span
+                                        class="px-4 py-2 bg-red-600 text-white text-sm font-black rounded-lg transform -rotate-12 border-2 border-white/20 shadow-xl">
+                                        SOLD OUT
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                    {{ accessory.get_accessory_type_display }}
+                                </p>
+                                <h3 class="text-slate-900 dark:text-white font-bold text-lg line-clamp-1">
+                                    {{ accessory.name }}
+                                </h3>
+                                <div class="flex items-baseline gap-2">
+                                    {% if accessory.original_price and accessory.original_price > accessory.price %}
+                                    <p class="text-primary font-black text-xl">${{ accessory.price }}</p>
+                                    <p class="text-slate-400 text-sm line-through">
+                                        ${{ accessory.original_price }}
+                                    </p>
+                                    {% else %}
+                                    <p class="text-primary font-black text-xl">${{ accessory.price }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full py-20 text-center">
+                            <p class="text-slate-500">No accessories available yet.</p>
+                        </div>
+                        {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endblock %}
+
+            <!-- Featured Collections Section -->
+            {% block featured_collections %}
+            <section class="px-6 md:px-20 py-12 bg-primary/5">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-2xl font-bold text-slate-900 dark:text-white mb-8 text-center">Featured Collections</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div
+                            class="relative h-80 rounded-2xl overflow-hidden group cursor-pointer border border-primary/20">
+                            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                data-alt="Abstract conceptual art showing optical lens technology"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAndFJYEejG7I3VUkrKEwkBPGwyyrOIqOn0R6Fb1nugPcZl76b9Qg1ICxoogGOKDVgjdNGhJTUzqN3dlqr6mGHGOeDnBzAyaBQ5Fy3tCP0_CgQXtY4fP8R6qqyctF-4EeSsOqRAG0puJOcnJkLr9WxuYey4Vrom-6uXAyQ5P7n6ugGnaON7E7wVZfo8pHZNP32UQKIm1bruM20l3ewcAJNPCVTf792Tfnp5b3Xwb7SlLlW1gT8nb3Cnkn9B3uGy9Kfil18BHd0osbZX" />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/20 to-transparent">
+                            </div>
+                            <div class="absolute bottom-6 left-6 right-6">
+                                <h3 class="text-2xl font-black text-white">Signature Series</h3>
+                                <p class="text-slate-300 text-sm mt-2">The pinnacle of optical craftsmanship.</p>
+                                <a href="#"
+                                    class="mt-4 inline-block px-6 py-2 bg-primary text-white text-xs font-bold rounded-lg uppercase tracking-wider">Explore</a>
+                            </div>
+                        </div>
+                        <div
+                            class="relative h-80 rounded-2xl overflow-hidden group cursor-pointer border border-primary/20">
+                            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                data-alt="Close up of modern minimalist frame details"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnoVD8CniZJ5LApmauuDXwKWEzZefQ_jNv895ZSa25HdW4HbxEkt0JHDpxdoVHZ_pynUotGTGT7XPMUyPEe0VzzBCfxr65Dcc7_9IDs7CujpPIPxlb4axUuLEMxM4fscMXd08bvwFpNcoC3NAtUwu2_3jVFfjTuFLJS_q5P296_jYReuL36yRyPo48QaSE1jTwTq5dRKNNXs6Uea5AYxgA3WLTvydu7QtXyPaUu3TbHavw9YNk6HsKvpONt5UNXL8qGMSVIwp5P4aJ" />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/20 to-transparent">
+                            </div>
+                            <div class="absolute bottom-6 left-6 right-6">
+                                <h3 class="text-2xl font-black text-white">Modern Minimalist</h3>
+                                <p class="text-slate-300 text-sm mt-2">Less is everything. Pure form, pure function.</p>
+                                <a href="#"
+                                    class="mt-4 inline-block px-6 py-2 bg-primary text-white text-xs font-bold rounded-lg uppercase tracking-wider">Explore</a>
+                            </div>
+                        </div>
+                        <div
+                            class="relative h-80 rounded-2xl overflow-hidden group cursor-pointer border border-primary/20 lg:col-span-1 md:col-span-2">
+                            <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                data-alt="Dynamic shot of sports optics and performance frames"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDl9DsUVGtf3woyoIGAQZ6Qss6QWSJhP81-o7lzUhdilXRH_aPCw_ab5Uz5KSRxNzHc6WJt7TUxCgBmPw58USJ3Ckd7WsoPARxaWD2LTX77lqpqtvhIqEc4iImyJSHjxDPCobc0AlFXDuLlVhqWkPCWGIBIcK7LZfS9wxpRAVjMY3j0hELanYreQH57pXVtRAG2GCujpeHskQsHwGOC1QMfXGR6JbesCDipL8wd8djGN3FxJBxTf2qRCnen-9vs-pEicONQF5M25c5V" />
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-background-dark via-background-dark/20 to-transparent">
+                            </div>
+                            <div class="absolute bottom-6 left-6 right-6">
+                                <h3 class="text-2xl font-black text-white">Active Tech</h3>
+                                <p class="text-slate-300 text-sm mt-2">Performance optics for elite athlete.</p>
+                                <a href="#"
+                                    class="mt-4 inline-block px-6 py-2 bg-primary text-white text-xs font-bold rounded-lg uppercase tracking-wider">Explore</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {% endblock %}
+        </main>
+        <footer
+            class="bg-slate-50 dark:bg-background-dark border-t border-primary/10 px-6 md:px-20 py-16 transition-colors duration-300">
+            <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Dr. Bile <span
+                                class="text-primary">Optical</span></h2>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed italic">
+                        See better, live better.
+                    </p>
+                    <div class="flex gap-4">
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">public</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">alternate_email</span></a>
+                        <a class="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all"
+                            href="#"><span class="material-symbols-outlined">link</span></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Quick Links</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=men">Men's Optics</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=women">Women's Optics</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=designer-frames">Designer Frames</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=eye-exams">Eye Exams</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="{% url 'product_list' %}?category=contact-lenses">Contact Lenses</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Support</h4>
+                    <ul class="space-y-4 text-slate-500 text-sm">
+                        <li><a class="hover:text-primary transition-colors" href="#">Shipping &amp; Returns</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Warranty Policy</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Prescription Guide</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Store Locator</a></li>
+                        <li><a class="hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-slate-900 dark:text-white font-bold mb-6">Join the Future</h4>
+                    <p class="text-slate-500 text-sm mb-4">Subscribe for exclusive early access to 2026 Collection
+                        drops.</p>
+                    <div class="flex flex-col gap-3">
+                        <form id="newsletterForm" class="flex flex-col gap-3">
+                            <input
+                                class="h-12 rounded-lg bg-white dark:bg-primary/10 border-none px-4 text-sm focus:ring-1 focus:ring-primary text-slate-900 dark:text-slate-200"
+                                placeholder="Email address" type="email" name="email" required />
+                            <button
+                                type="submit"
+                                class="h-12 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-all">Subscribe</button>
+                        </form>
+                        <div id="newsletterMessage" class="text-sm text-green-600 hidden">Thank you for subscribing!</div>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="max-w-7xl mx-auto mt-16 pt-8 border-t border-primary/10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-slate-600 text-xs">© 2026 Dr. Bile Optical. All rights reserved. Precision Vision
+                    Technology.</p>
+                <div class="flex items-center gap-6">
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">credit_card</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">account_balance_wallet</span>
+                    <span
+                        class="material-symbols-outlined text-slate-600 hover:text-primary cursor-pointer transition-colors">shield</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script>
+        // Default to light mode
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+
+        // Carousel functionality removed
+
+        // Product filtering functionality
+        function filterProducts(gender) {
+            const allProducts = document.querySelectorAll('.product-item');
+            const buttons = document.querySelectorAll('[onclick^="filterProducts"]');
+            
+            // Update button styles
+            buttons.forEach(button => {
+                button.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                button.classList.add('text-slate-500', 'border-b-2', 'border-transparent');
+            });
+            
+            // Highlight active button
+            event.target.classList.remove('text-slate-500', 'border-b-2', 'border-transparent');
+            event.target.classList.add('text-primary', 'border-b-2', 'border-primary');
+            
+            // Filter products
+            let hasVisibleProducts = false;
+            allProducts.forEach(product => {
+                const productGender = product.dataset.gender ? product.dataset.gender.toUpperCase() : '';
+                
+                if (gender === 'men' && productGender === 'MEN') {
+                    product.style.display = 'flex';
+                    hasVisibleProducts = true;
+                } else if (gender === 'women' && productGender === 'WOMEN') {
+                    product.style.display = 'flex';
+                    hasVisibleProducts = true;
+                } else {
+                    product.style.display = 'none';
+                }
+            });
+            
+            // Show/hide no products message
+            const gridContainer = document.getElementById('productsGrid');
+            let noProductsMessage = gridContainer.querySelector('.no-products-message');
+            
+            if (!hasVisibleProducts) {
+                if (!noProductsMessage) {
+                    noProductsMessage = document.createElement('div');
+                    noProductsMessage.className = 'no-products-message py-20 text-center w-full';
+                    noProductsMessage.innerHTML = '<p class="text-slate-500">No products found in this category.</p>';
+                    gridContainer.appendChild(noProductsMessage);
+                }
+            } else if (noProductsMessage) {
+                noProductsMessage.remove();
+            }
+        }
+
+        // Scroll functionality for product grids
+        function scrollProducts(direction, gridId) {
+            const grid = document.getElementById(gridId);
+            const scrollAmount = 340; // Width of one card plus gap
+            
+            if (direction === 'left') {
+                grid.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+            } else {
+                grid.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            }
+            
+            // Update button states
+            updateScrollButtons(gridId);
+        }
+
+        // Update scroll button states (enable/disable)
+        function updateScrollButtons(gridId) {
+            const grid = document.getElementById(gridId);
+            const leftBtn = document.getElementById(gridId === 'productsGrid' ? 'productsLeftBtn' : 'accessoriesLeftBtn');
+            const rightBtn = document.getElementById(gridId === 'productsGrid' ? 'productsRightBtn' : 'accessoriesRightBtn');
+            
+            // Check if at start
+            leftBtn.disabled = grid.scrollLeft <= 0;
+            
+            // Check if at end
+            rightBtn.disabled = grid.scrollLeft >= grid.scrollWidth - grid.clientWidth - 10;
+        }
+
+        // Initialize scroll button states and add scroll listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            ['productsGrid', 'accessoriesGrid'].forEach(gridId => {
+                const grid = document.getElementById(gridId);
+                if (grid) {
+                    // Initial button state
+                    updateScrollButtons(gridId);
+                    
+                    // Update on scroll
+                    grid.addEventListener('scroll', () => updateScrollButtons(gridId));
+                    
+                    // Update on window resize
+                    window.addEventListener('resize', () => updateScrollButtons(gridId));
+                }
+            });
+        });
+
+        // Newsletter subscription
+        document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = this.email.value;
+            const message = document.getElementById('newsletterMessage');
+            
+            message.textContent = `Thank you for subscribing with ${email}!`;
+            message.classList.remove('hidden');
+            
+            this.email.value = '';
+            
+            setTimeout(() => {
+                message.classList.add('hidden');
+            }, 5000);
+        });
+
+        // Add to cart functionality
+        function addToCart(productId) {
+            fetch(`/cart/add/${productId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ quantity: 1 })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update cart count if needed
+                    console.log('Product added to cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error adding to cart:', error);
+            });
+        }
+    </script>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (!mobileMenuButton.contains(event.target) && !mobileMenu.contains(event.target)) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Edit Product Acceptance{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Edit Product Acceptance</h1>
+        <p class="text-gray-600">Update product acceptance information</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Product</label>
+                <select name="product" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Select a product</option>
+                    {% for product in unaccepted_products %}
+                    <option value="{{ product.id }}" {% if form.product.value|stringformat:"{{ product.id }}" %}selected{% endif %}>{{ product.name }} - {{ product.vendor.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Vendor</label>
+                <select name="vendor" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Select a vendor</option>
+                    {% for vendor in vendors %}
+                    <option value="{{ vendor.id }}" {% if form.vendor.value|stringformat:"{{ vendor.id }}" %}selected{% endif %}>{{ vendor.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Acceptance Status</label>
+                <select name="is_accepted" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                    <option value="false" {% if form.is_accepted.value == 'false' %}selected{% endif %}>Pending</option>
+                    <option value="true" {% if form.is_accepted.value == 'true' %}selected{% endif %}>Accepted</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                <textarea name="notes" rows="4"
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                          placeholder="Add any notes about this acceptance...">{{ form.notes.value|default:'' }}</textarea>
+            </div>
+
+            <div class="flex justify-end space-x-4">
+                <button type="submit" 
+                        class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-blue-500 focus:ring-offset-2">
+                    {% if acceptance %}Update Acceptance{% else %}Create Acceptance{% endif %}
+                </button>
+                <a href="{% url 'product_acceptance_management' %}" 
+                   class="px-6 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

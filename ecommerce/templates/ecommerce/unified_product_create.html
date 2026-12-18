@@ -1,0 +1,199 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Add New Product | Dr. Bile Optical{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-background-light dark:bg-background-dark">
+    <!-- Breadcrumb -->
+    <div class="px-6 md:px-20 py-4">
+        <nav class="flex items-center gap-2 text-sm text-slate-500">
+            <a href="{% url 'index' %}" class="hover:text-primary transition-colors">Home</a>
+            <span class="material-symbols-outlined text-lg">chevron_right</span>
+            <span class="text-slate-900 dark:text-white">Add New Product</span>
+        </nav>
+    </div>
+
+    <div class="px-6 md:px-20 py-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="mb-8">
+                <h1 class="text-3xl font-black text-slate-900 dark:text-white mb-2">Add New Product</h1>
+                <p class="text-slate-500">Create a new product or accessory for your store</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="space-y-8">
+                {% csrf_token %}
+                
+                <!-- Product Type Selection -->
+                <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Product Type</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <label class="flex items-center gap-3 cursor-pointer p-4 border-2 border-primary/20 rounded-xl hover:border-primary/40 transition-colors">
+                            <input type="radio" name="product_type" value="EYEWEAR" checked class="text-primary">
+                            <div>
+                                <div class="font-bold text-slate-900 dark:text-white">Eyewear Product</div>
+                                <div class="text-sm text-slate-500">Glasses, sunglasses, frames</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 cursor-pointer p-4 border-2 border-primary/20 rounded-xl hover:border-primary/40 transition-colors">
+                            <input type="radio" name="product_type" value="ACCESSORY" class="text-primary">
+                            <div>
+                                <div class="font-bold text-slate-900 dark:text-white">Accessory</div>
+                                <div class="text-sm text-slate-500">Cases, cleaners, tools</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Basic Information -->
+                <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Basic Information</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Product Name *</label>
+                            <input type="text" name="name" required
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Price *</label>
+                            <input type="number" name="price" step="0.01" min="0" required
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Original Price</label>
+                            <input type="number" name="original_price" step="0.01" min="0"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Stock Quantity *</label>
+                            <input type="number" name="stock_quantity" min="0" required
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Description</label>
+                            <textarea name="description" rows="4"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Specific Fields -->
+                <div id="eyewear-fields" class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Eyewear Details</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Category *</label>
+                            <select name="category" required
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                                <option value="">Select category</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Gender</label>
+                            <select name="gender"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                                <option value="MEN">Men</option>
+                                <option value="WOMEN">Women</option>
+                                <option value="UNISEX">Unisex</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accessory Specific Fields -->
+                <div id="accessory-fields" class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm hidden">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Accessory Details</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Accessory Type</label>
+                            <select name="accessory_type"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                                <option value="CASE">Case</option>
+                                <option value="CLEANER">Cleaner</option>
+                                <option value="CLOTH">Cloth</option>
+                                <option value="TOOL">Tool</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Compatibility</label>
+                            <select name="compatibility"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                                <option value="UNIVERSAL">Universal</option>
+                                <option value="SPECIFIC_BRAND">Specific Brand</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Compatible Brands</label>
+                            <input type="text" name="compatible_brands" placeholder="e.g., Ray-Ban, Oakley, Gucci"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Images -->
+                <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4">Images</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Thumbnail Image</label>
+                            <input type="file" name="thumbnail_image" accept="image/*"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase text-slate-500">Image URL</label>
+                            <input type="url" name="image_url" placeholder="https://example.com/image.jpg"
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-xs font-bold uppercase text-slate-500">Gallery Images</label>
+                            <input type="file" name="gallery_images" accept="image/*" multiple
+                                class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-primary">
+                            <p class="text-xs text-slate-500 mt-2">You can select multiple images</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex gap-4">
+                    <a href="#" onclick="history.back()" 
+                       class="px-6 py-3 bg-gray-200 text-gray-700 font-bold rounded-xl hover:bg-gray-300 transition-all">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                            class="flex-1 px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all">
+                        <span class="material-symbols-outlined mr-2">add</span> Create Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Toggle between eyewear and accessory fields
+document.querySelectorAll('input[name="product_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const eyewearFields = document.getElementById('eyewear-fields');
+        const accessoryFields = document.getElementById('accessory-fields');
+        
+        if (this.value === 'EYEWEAR') {
+            eyewearFields.classList.remove('hidden');
+            accessoryFields.classList.add('hidden');
+        } else {
+            eyewearFields.classList.add('hidden');
+            accessoryFields.classList.remove('hidden');
+        }
+    });
+});
+</script>
+
+<!-- Override home page content blocks -->
+{% block hero_section %}{% endblock %}
+{% block featured_products %}{% endblock %}
+{% block featured_accessories %}{% endblock %}
+{% block featured_collections %}{% endblock %}
+{% endblock %}

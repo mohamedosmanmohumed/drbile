@@ -1,0 +1,406 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% load static %}
+
+{% block title %}Finance Payment Form | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="max-w-7xl mx-auto space-y-8 pb-12">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Finance Payment Form</h1>
+            <p class="text-slate-500 text-sm mt-1">Create new payment invoice</p>
+        </div>
+        <div class="text-sm text-slate-500">Date: {{ today }}</div>
+    </div>
+
+        {% if messages %}
+        <div class="space-y-2">
+            {% for message in messages %}
+            <div class="px-4 py-3 rounded-xl {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% elif message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200{% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6" onsubmit="return validateForm()">
+            <input type="hidden" name="item_product">
+            <input type="hidden" name="item_quantity">
+            <input type="hidden" name="item_price">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Invoice Number</label>
+                    <input type="text" name="invoice_number" readonly value="{{ invoice_number }}"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Full Name</label>
+                    <input type="text" name="customer_fullname" required
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Phone Number</label>
+                    <input type="tel" name="customer_phone" 
+                        placeholder="e.g. +252612345678"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Payment Method</label>
+                    <select name="payment_method" id="payment_method"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200">
+                        <option value="CASH">Cash</option>
+                        <option value="ZAAD">Zaad</option>
+                        <option value="EDAHAB">Edahab</option>
+                        <option value="HYBRID">Hybrid</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="text-xs font-bold uppercase text-slate-500">Hybrid Details (optional)</label>
+                    <input type="text" name="hybrid_details" placeholder="e.g. Zaad 30 + Edahab 20"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Promise Date <span id="promise-date-required" class="text-red-500 hidden">*</span></label>
+                    <input type="date" name="promise_date" id="promise_date"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200">
+                    <p id="promise-date-error" class="text-xs text-red-500 mt-1 hidden">Promise date is required when there is a balance</p>
+                </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                <table class="w-full text-left" id="items-table">
+                    <thead class="bg-slate-100">
+                        <tr>
+                            <th class="px-4 py-3 text-xs font-bold uppercase text-slate-500">Item</th>
+                            <th class="px-4 py-3 text-xs font-bold uppercase text-slate-500 w-24">Qty</th>
+                            <th class="px-4 py-3 text-xs font-bold uppercase text-slate-500 w-32">Selling Price</th>
+                            <th class="px-4 py-3 text-xs font-bold uppercase text-slate-500 w-32">Total</th>
+                            <th class="px-4 py-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-body">
+                        <tr class="border-t border-slate-100">
+                            <td class="px-4 py-3">
+                                <select name="item_product" class="w-full item-product px-3 py-2 rounded-lg border border-slate-200">
+                                    <option value="">Select item</option>
+                                    <optgroup label="Products">
+                                        {% for item in items %}
+                                            {% if item.type == 'product' %}
+                                            <option value="{{ item.id }}"
+                                                    data-min-price="{{ item.min_price }}"
+                                                    data-actual-price="{{ item.current_price }}"
+                                                    data-stock="{{ item.stock_quantity }}"
+                                                    data-type="{{ item.type }}">
+                                                {{ item.name }} ({{ item.category }}) - Stock: {{ item.stock_quantity }}
+                                            </option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </optgroup>
+                                    <optgroup label="Accessories">
+                                        {% for item in items %}
+                                            {% if item.type == 'accessory' %}
+                                            <option value="{{ item.id }}"
+                                                    data-min-price="{{ item.min_price }}"
+                                                    data-actual-price="{{ item.current_price }}"
+                                                    data-stock="{{ item.stock_quantity }}"
+                                                    data-type="{{ item.type }}">
+                                                {{ item.name }} ({{ item.accessory_type }}) - Stock: {{ item.stock_quantity }}
+                                            </option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </optgroup>
+                                </select>
+                            </td>
+                            <td class="px-4 py-3">
+                                <input type="number" min="1" name="item_quantity" value="1"
+                                    class="w-full item-qty px-3 py-2 rounded-lg border border-slate-200">
+                                <p class="stock-hint text-xs text-slate-500 mt-1"></p>
+                            </td>
+                            <td class="px-4 py-3">
+                                <input type="number" step="0.01" min="0" name="item_price"
+                                    class="w-full item-price px-3 py-2 rounded-lg border border-slate-200">
+                            </td>
+                            <td class="px-4 py-3">
+                                <input type="text" readonly class="w-full item-total px-3 py-2 rounded-lg bg-slate-100 border border-slate-200">
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <button type="button" class="remove-row text-red-500 text-sm">Remove</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="p-4">
+                    <button type="button" id="add-row" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold">Add Item</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Discount (%)</label>
+                    <input type="number" step="0.01" name="discount_percent" id="discount_percent"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200" value="0">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Discount Amount</label>
+                    <input type="number" step="0.01" name="discount_amount" id="discount_amount"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200" value="0">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">VAT (%)</label>
+                    <input type="number" step="0.01" name="vat_percent" id="vat_percent"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200" value="5">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Amount Paid</label>
+                    <input type="number" step="0.01" name="amount_paid" id="amount_paid"
+                        class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200" value="0">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Amount Paid (SLSH)</label>
+                    <input type="text" readonly id="amount_paid_slsh"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200" value="0">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Subtotal</label>
+                    <input type="text" readonly id="subtotal"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">VAT Amount</label>
+                    <input type="text" readonly id="vat_amount"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Total</label>
+                    <input type="text" readonly id="total"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200">
+                </div>
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Amount Due</label>
+                    <input type="text" readonly id="amount_due"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200">
+                </div>
+            </div>
+
+            <!-- Second row for SLS totals -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="text-xs font-bold uppercase text-slate-500">Total SLS</label>
+                    <input type="text" readonly id="total-sls-main"
+                        class="w-full mt-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200">
+                </div>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+
+            <!-- Currency Exchange Display -->
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4">
+                <p class="text-sm text-blue-600 dark:text-blue-400 font-medium">Currency Exchange (1 USD = {{ exchange_rate|floatformat:0 }} SLS)</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                    <div>
+                        <p class="text-xs text-blue-500 dark:text-blue-500">Total USD: <span id="total-usd">$0.00</span></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-blue-500 dark:text-blue-500">Total SLS: <span id="total-sls">0</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs font-bold uppercase text-slate-500">Remark</label>
+                <textarea name="remark" rows="3"
+                    class="w-full mt-2 px-4 py-3 rounded-xl border border-slate-200"></textarea>
+            </div>
+
+            <button type="submit" class="w-full md:w-auto px-6 py-3 bg-blue-600 text-white rounded-xl font-black">Save Payment</button>
+        </form>
+    </div>
+
+    <script>
+        function updateRowTotals(row) {
+            const qty = parseFloat(row.querySelector('.item-qty').value || 0);
+            const price = parseFloat(row.querySelector('.item-price').value || 0);
+            row.querySelector('.item-total').value = (qty * price).toFixed(2);
+        }
+
+        function recalcTotals() {
+            let subtotal = 0;
+            document.querySelectorAll('.item-total').forEach(el => {
+                subtotal += parseFloat(el.value || 0);
+            });
+            const discountPercent = parseFloat(document.getElementById('discount_percent').value || 0);
+            const discountAmountInput = parseFloat(document.getElementById('discount_amount').value || 0);
+            const vatPercent = parseFloat(document.getElementById('vat_percent').value || 0);
+            const amountPaid = parseFloat(document.getElementById('amount_paid').value || 0);
+
+            let discountAmount = discountAmountInput;
+            if (discountPercent > 0) {
+                discountAmount = subtotal * (discountPercent / 100);
+            }
+            const vatBase = Math.max(0, (subtotal - discountAmount));
+            const vatAmount = vatBase * (vatPercent / 100);
+            const total = subtotal - discountAmount + vatAmount;
+            const due = Math.max(0, total - amountPaid);
+
+            document.getElementById('subtotal').value = subtotal.toFixed(2);
+            document.getElementById('vat_amount').value = vatAmount.toFixed(2);
+            document.getElementById('total').value = total.toFixed(2);
+            document.getElementById('amount_due').value = due.toFixed(2);
+            
+            // Validate promise date requirement
+            const promiseDateField = document.getElementById('promise_date');
+            const promiseDateRequired = document.getElementById('promise-date-required');
+            const promiseDateError = document.getElementById('promise-date-error');
+            
+            if (due > 0) {
+                // There's a balance, promise date is required
+                promiseDateRequired.classList.remove('hidden');
+                promiseDateField.setAttribute('required', 'required');
+                promiseDateField.classList.add('border-red-300');
+                
+                if (!promiseDateField.value) {
+                    promiseDateError.classList.remove('hidden');
+                } else {
+                    promiseDateError.classList.add('hidden');
+                    promiseDateField.classList.remove('border-red-300');
+                }
+            } else {
+                // No balance, promise date is optional
+                promiseDateRequired.classList.add('hidden');
+                promiseDateField.removeAttribute('required');
+                promiseDateField.classList.remove('border-red-300');
+                promiseDateError.classList.add('hidden');
+            }
+            
+            // Update currency exchange display
+            const exchangeRate = parseFloat('{{ exchange_rate|floatformat:0 }}') || 8500;
+            const slsValue = Math.round(total * exchangeRate);
+            document.getElementById('total-usd').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('total-sls').textContent = `${slsValue.toLocaleString()} SLS`;
+            document.getElementById('total-sls-main').value = slsValue.toLocaleString();
+            
+            // Update amount paid in SLSH
+            const amountPaidSlsh = Math.round(amountPaid * exchangeRate);
+            document.getElementById('amount_paid_slsh').value = amountPaidSlsh.toLocaleString();
+        }
+
+        function setStockHint(row) {
+            const sel = row.querySelector('.item-product');
+            const hint = row.querySelector('.stock-hint');
+            if (!sel || !hint) return;
+            const opt = sel.options[sel.selectedIndex];
+            const stock = opt ? parseInt(opt.dataset.stock || '0', 10) : 0;
+            if (!sel.value) {
+                hint.textContent = '';
+                return;
+            }
+            hint.textContent = `Available: ${isNaN(stock) ? 0 : stock}`;
+        }
+
+        function validateStock(row) {
+            const sel = row.querySelector('.item-product');
+            const qtyEl = row.querySelector('.item-qty');
+            const hint = row.querySelector('.stock-hint');
+            if (!sel || !qtyEl || !hint) return true;
+            if (!sel.value) return true;
+            const opt = sel.options[sel.selectedIndex];
+            const stock = parseInt(opt.dataset.stock || '0', 10);
+            const qty = parseInt(qtyEl.value || '0', 10);
+            if (!isNaN(stock) && qty > stock) {
+                qtyEl.classList.add('border-red-400');
+                hint.classList.remove('text-slate-500');
+                hint.classList.add('text-red-600');
+                hint.textContent = `${qty} quantity is not available. In stock: ${stock}`;
+                return false;
+            }
+            qtyEl.classList.remove('border-red-400');
+            hint.classList.remove('text-red-600');
+            hint.classList.add('text-slate-500');
+            setStockHint(row);
+            return true;
+        }
+
+        function bindRow(row) {
+            row.querySelector('.item-product').addEventListener('change', function () {
+                const actualPrice = this.options[this.selectedIndex].dataset.actualPrice || this.options[this.selectedIndex].dataset.minPrice || '';
+                if (actualPrice) {
+                    row.querySelector('.item-price').value = parseFloat(actualPrice).toFixed(2);
+                    row.querySelector('.item-price').dataset.actualPrice = parseFloat(actualPrice).toFixed(2);
+                }
+                setStockHint(row);
+                validateStock(row);
+                updateRowTotals(row);
+                recalcTotals();
+            });
+            row.querySelector('.item-qty').addEventListener('input', function () {
+                validateStock(row);
+                updateRowTotals(row);
+                recalcTotals();
+            });
+            row.querySelector('.item-price').addEventListener('input', function () {
+                const minPrice = parseFloat(this.dataset.minPrice || 0);
+                const current = parseFloat(this.value || 0);
+                if (minPrice && current < minPrice) {
+                    this.value = minPrice.toFixed(2);
+                }
+                updateRowTotals(row);
+                recalcTotals();
+            });
+            row.querySelector('.remove-row').addEventListener('click', function () {
+                row.remove();
+                recalcTotals();
+            });
+        }
+
+        document.querySelectorAll('#items-body tr').forEach(row => { bindRow(row); setStockHint(row); });
+        document.getElementById('add-row').addEventListener('click', function () {
+            const tbody = document.getElementById('items-body');
+            const row = tbody.children[0].cloneNode(true);
+            row.querySelector('.item-product').value = '';
+            row.querySelector('.item-qty').value = '1';
+            row.querySelector('.item-price').value = '';
+            row.querySelector('.item-total').value = '';
+            tbody.appendChild(row);
+            bindRow(row);
+            setStockHint(row);
+        });
+
+        ['discount_percent', 'discount_amount', 'vat_percent', 'amount_paid'].forEach(id => {
+            document.getElementById(id).addEventListener('input', recalcTotals);
+        });
+
+        // Add event listener for promise date field
+        document.getElementById('promise_date').addEventListener('change', function() {
+            const due = parseFloat(document.getElementById('amount_due').value || 0);
+            const promiseDateError = document.getElementById('promise-date-error');
+            
+            if (due > 0 && this.value) {
+                promiseDateError.classList.add('hidden');
+                this.classList.remove('border-red-300');
+            }
+        });
+
+        recalcTotals();
+    </script>
+
+<script>
+    function validateForm() {
+        const due = parseFloat(document.getElementById('amount_due').value || 0);
+        const promiseDateField = document.getElementById('promise_date');
+        
+        if (due > 0 && !promiseDateField.value) {
+            alert('Promise date is required when there is a balance. Please specify when the customer promises to pay the remaining amount.');
+            promiseDateField.focus();
+            return false;
+        }
+        return true;
+    }
+</script>
+
+{% endblock %}

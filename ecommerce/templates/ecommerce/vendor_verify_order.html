@@ -1,0 +1,266 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Order | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: { "display": ["Inter", "sans-serif"] }
+                }
+            }
+        }
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white dark:bg-slate-900/50 backdrop-blur-xl border-b border-primary/10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'vendor_order_verification' %}" 
+                       class="p-2 hover:bg-primary/10 rounded-lg transition-colors">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-black">Verify Order</h1>
+                        <p class="text-sm text-slate-500">{{ order.order_number }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 text-[10px] font-bold bg-orange-100 text-orange-600 rounded-lg uppercase tracking-wider">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto p-6">
+        {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+            <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300{% elif message.tags == 'error' %}bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300{% else %}bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Order Summary -->
+        <section class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">receipt_long</span>
+                Order Summary
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Customer Information</h3>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs text-slate-500">Name</p>
+                            <p class="font-semibold">{{ order.guest_fullname|default:"Registered User" }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Email</p>
+                            <p class="font-medium">{{ order.contact_email }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Phone</p>
+                            <p class="font-medium">{{ order.contact_phone }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Shipping Address</p>
+                            <p class="font-medium">{{ order.shipping_address }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Order Details</h3>
+                    <div class="space-y-2">
+                        <div>
+                            <p class="text-xs text-slate-500">Order Number</p>
+                            <p class="font-black text-primary">{{ order.order_number }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Order Date</p>
+                            <p class="font-medium">{{ order.created_at|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Total Amount</p>
+                            <p class="font-black text-lg">{{ order.get_display_amount }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Payment Method</p>
+                            <p class="font-medium">{{ order.payment_method.name|default:"Not specified" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Products in This Order -->
+        <section class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6 mb-6">
+            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">inventory_2</span>
+                All Products in This Order
+            </h2>
+            
+            <div class="space-y-4">
+                {% for item in vendor_items %}
+                <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 bg-slate-200 dark:bg-slate-700 rounded-lg overflow-hidden">
+                            {% if item.product %}
+                                {% if item.product.image_url %}
+                                <img src="{{ item.product.image_url }}" class="w-full h-full object-cover">
+                                {% elif item.product.thumbnail_image %}
+                                <img src="{{ item.product.thumbnail_image.url }}" class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-400">
+                                    <span class="material-symbols-outlined text-sm">visibility</span>
+                                </div>
+                                {% endif %}
+                            {% elif item.accessory %}
+                                {% if item.accessory.image_url %}
+                                <img src="{{ item.accessory.image_url }}" class="w-full h-full object-cover">
+                                {% elif item.accessory.thumbnail_image %}
+                                <img src="{{ item.accessory.thumbnail_image.url }}" class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-400">
+                                    <span class="material-symbols-outlined text-sm">settings</span>
+                                </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                {% if item.product %}
+                                    <h3 class="font-bold">{{ item.product.name }}</h3>
+                                    <span class="px-2 py-1 text-[10px] rounded-full bg-blue-500/10 text-blue-600 font-bold">Eyewear</span>
+                                {% elif item.accessory %}
+                                    <h3 class="font-bold">{{ item.accessory.name }}</h3>
+                                    <span class="px-2 py-1 text-[10px] rounded-full bg-green-500/10 text-green-600 font-bold">Accessory</span>
+                                {% endif %}
+                                {% if item.product.vendor == request.user or item.accessory.vendor == request.user %}
+                                    <span class="px-2 py-1 text-[10px] rounded-full bg-purple-500/10 text-purple-600 font-bold">YOURS</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-sm text-slate-500">
+                                {% if item.product %}
+                                    {{ item.product.category.name }} • Vendor: {{ item.product.vendor.username }}
+                                {% elif item.accessory %}
+                                    {{ item.accessory.get_accessory_type_display_label }} • Vendor: {{ item.accessory.vendor.username }}
+                                {% endif %}
+                            </p>
+                            <p class="text-xs text-slate-400">Item ID: {{ item.pk }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-black text-lg">{{ item.quantity }}x</p>
+                        <p class="text-primary font-bold">${{ item.price }}</p>
+                        <p class="text-sm text-slate-500">Total: ${{ item.get_total_price }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-primary/10">
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-slate-500">Order Total (All Items)</p>
+                    <p class="font-black text-lg">{{ order.get_display_amount }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Verification Form -->
+        <section class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl p-6">
+            <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">fact_check</span>
+                Order Verification
+            </h2>
+            
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">Verification Notes (Optional)</label>
+                    <textarea name="notes" rows="4" 
+                              class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                              placeholder="Add any notes about this verification..."></textarea>
+                </div>
+                
+                <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-blue-600 mt-0.5">info</span>
+                        <div>
+                            <h3 class="font-bold text-blue-900 dark:text-blue-100">Verification Action</h3>
+                            <p class="text-sm text-blue-700 dark:text-blue-300 mt-1">
+                                • <strong>Verify:</strong> Confirm this order is valid and proceed with processing<br>
+                                • <strong>Reject:</strong> Cancel this order if it's invalid or fraudulent
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="submit" name="action" value="verify" 
+                            class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        Verify Order
+                    </button>
+                    <button type="submit" name="action" value="reject" 
+                            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">cancel</span>
+                        Reject Order
+                    </button>
+                    <a href="{% url 'vendor_order_verification' %}" 
+                       class="sm:w-auto px-6 py-3 border border-primary/20 rounded-xl font-bold hover:bg-primary/5 transition-colors flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                        Back to List
+                    </a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        // Add confirmation dialogs for actions
+        document.querySelector('button[value="verify"]').addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to verify this order? This will confirm the order is valid and proceed with processing.')) {
+                e.preventDefault();
+            }
+        });
+        
+        document.querySelector('button[value="reject"]').addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to reject this order? This will cancel the order and cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+
+</html>

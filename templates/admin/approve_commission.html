@@ -1,0 +1,180 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Approve Commission</h1>
+            <p class="text-slate-500 text-sm mt-1">Review and approve vendor commission</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'commission_management' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Commissions
+            </a>
+        </div>
+    </header>
+
+    <!-- Commission Details -->
+    <section class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+        <div class="p-6 border-b border-primary/5">
+            <h2 class="text-xl font-bold mb-4">Commission Details</h2>
+        </div>
+
+        <div class="p-6">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+                
+                <!-- Commission Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Commission ID</label>
+                        <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                            <span class="font-mono text-sm">#{{ commission.id }}</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Vendor</label>
+                        <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                            <div class="font-medium">{{ commission.vendor.username }}</div>
+                            <div class="text-xs text-slate-500">{{ commission.vendor.email }}</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Product</label>
+                        <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                            {% if commission.product %}
+                                <div class="font-medium">{{ commission.product.name }}</div>
+                                <div class="text-xs text-slate-500">{{ commission.product.category.name }}</div>
+                            {% else %}
+                                <div class="font-medium">N/A</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Commission Type</label>
+                        <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                            <span class="px-2 py-1 text-[10px] rounded-full 
+                                {% if commission.commission_type == 'SALE' %}bg-blue-500/10 text-blue-600{% endif %}
+                                {% if commission.commission_type == 'VERIFICATION' %}bg-green-500/10 text-green-600{% endif %}
+                                font-bold uppercase">
+                                {{ commission.commission_type }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Sale Amount</label>
+                        <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                            <div class="font-black text-primary">${{ commission.sale_amount|floatformat:2 }}</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Commission Rate</label>
+                        <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                            <div class="font-medium">{{ commission.commission_rate }}%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Editable Commission Amount -->
+                <div class="border-t border-primary/5 pt-6">
+                    <h3 class="text-lg font-bold mb-4">Commission Amount</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="commission_amount" class="block text-xs font-bold uppercase text-slate-500 mb-2">
+                                Commission Amount ($)
+                            </label>
+                            <input type="number" 
+                                   id="commission_amount" 
+                                   name="commission_amount"
+                                   step="0.01" 
+                                   min="0"
+                                   value="{{ commission.amount|floatformat:2 }}"
+                                   class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary">
+                            <p class="text-xs text-slate-500 mt-1">Enter the commission amount to approve</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Calculated Amount</label>
+                            <div class="px-4 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                                <div id="calculated_amount" class="font-black text-primary">
+                                    ${{ calculated_amount|floatformat:2 }}
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Based on {{ commission.commission_rate }}% of ${{ commission.sale_amount|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="border-t border-primary/5 pt-6">
+                    <label for="notes" class="block text-xs font-bold uppercase text-slate-500 mb-2">
+                        Approval Notes (optional)
+                    </label>
+                    <textarea id="notes" 
+                              name="notes" 
+                              rows="4"
+                              placeholder="Add any notes about this commission approval..."
+                              class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary"></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex gap-4 pt-6 border-t border-primary/5">
+                    <button type="submit" 
+                            name="action" 
+                            value="approve"
+                            class="flex-1 px-6 py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all">
+                        <span class="material-symbols-outlined text-sm mr-2">check_circle</span>
+                        Approve Commission
+                    </button>
+                    
+                    <button type="submit" 
+                            name="action" 
+                            value="reject"
+                            class="flex-1 px-6 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all">
+                        <span class="material-symbols-outlined text-sm mr-2">cancel</span>
+                        Reject Commission
+                    </button>
+                    
+                    <a href="{% url 'commission_management' %}" 
+                       class="px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+</div>
+
+<script>
+// Auto-calculate commission amount based on rate
+document.addEventListener('DOMContentLoaded', function() {
+    const commissionAmountInput = document.getElementById('commission_amount');
+    const calculatedAmountSpan = document.getElementById('calculated_amount');
+    const calculatedAmount = {{ calculated_amount }};
+    
+    function updateCalculatedAmount() {
+        const customAmount = parseFloat(commissionAmountInput.value) || 0;
+        calculatedAmountSpan.textContent = '$' + calculatedAmount.toFixed(2);
+        
+        // Highlight if amounts differ significantly
+        if (Math.abs(customAmount - calculatedAmount) > 0.01) {
+            calculatedAmountSpan.classList.add('text-yellow-600');
+        } else {
+            calculatedAmountSpan.classList.remove('text-yellow-600');
+        }
+    }
+    
+    commissionAmountInput.addEventListener('input', updateCalculatedAmount);
+    updateCalculatedAmount();
+});
+</script>
+{% endblock %}

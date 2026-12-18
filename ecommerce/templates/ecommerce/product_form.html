@@ -1,0 +1,247 @@
+{% extends 'ecommerce/vendor_dashboard.html' %}
+{% load static %}
+
+{% block title %}{% if editing %}Edit Product{% else %}Create Product{% endif %} | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="max-w-3xl mx-auto space-y-8 pb-12">
+    <header class="mb-8">
+        <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+            <a href="{% url 'vendor_dashboard' %}" class="hover:text-primary">Dashboard</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <a href="{% url 'product_list' %}" class="hover:text-primary">Products</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <span class="text-primary">{% if editing %}Edit{% else %}New{% endif %}</span>
+        </nav>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white">{% if editing %}Edit <span
+                class="text-primary italic">Eyewear Product</span>{% else %}Upload <span
+                class="text-primary italic">Eyewear Product</span>{% endif %}</h1>
+        <p class="text-slate-500 text-sm mt-1">{% if editing %}Update eyewear product information{% else %}Add a new precision
+            optical item to the catalog.{% endif %}</p>
+    </header>
+
+    <form method="post" enctype="multipart/form-data" id="product-form"
+        class="space-y-8 bg-white dark:bg-slate-900/30 border border-primary/10 rounded-3xl p-6 md:p-8 shadow-sm relative">
+        {% csrf_token %}
+
+        <!-- Eyewear Product Information -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+                <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Product Name</label>
+                <input type="text" name="name" id="name" required
+                    value="{% if editing %}{{ product.name }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="Enter product name">
+            </div>
+            
+            <div>
+                <label for="brand_name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Brand Name</label>
+                <input type="text" name="brand_name" id="brand_name"
+                    value="{% if editing %}{{ product.brand_name }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="e.g., Ray-Ban, Oakley, Gucci">
+            </div>
+            
+            <div>
+                <label for="category" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Category</label>
+                <select name="category" id="category" required
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if editing and product.category.id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label for="gender" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gender</label>
+                <select name="gender" id="gender" required
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all appearance-none">
+                    <option value="">Select Gender</option>
+                    <option value="MEN" {% if editing and product.gender == 'MEN' %}selected{% endif %}>Men</option>
+                    <option value="WOMEN" {% if editing and product.gender == 'WOMEN' %}selected{% endif %}>Women</option>
+                    <option value="UNISEX" {% if editing and product.gender == 'UNISEX' %}selected{% endif %}>Unisex</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="price" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Price ($)</label>
+                <input type="number" name="price" id="price" step="0.01" min="0" required
+                    value="{% if editing %}{{ product.price }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="0.00">
+            </div>
+
+            <div>
+                <label for="cost_price" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Cost Price ($)</label>
+                <input type="number" name="cost_price" id="cost_price" step="0.01" min="0"
+                    value="{% if editing and product.cost_price %}{{ product.cost_price }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="Optional - for profit calculation">
+            </div>
+
+            <div>
+                <label for="original_price" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Original Price ($)</label>
+                <input type="number" name="original_price" id="original_price" step="0.01" min="0"
+                    value="{% if editing and product.original_price %}{{ product.original_price }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="Optional - show discount">
+            </div>
+
+            <div>
+                <label for="stock_quantity" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Stock Quantity</label>
+                <input type="number" name="stock_quantity" id="stock_quantity" min="0" required
+                    value="{% if editing %}{{ product.stock_quantity }}{% endif %}"
+                    class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                    placeholder="0">
+            </div>
+
+            <div>
+                <label for="is_active" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Product Status</label>
+                <div class="flex items-center gap-3 h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5">
+                    <input type="checkbox" name="is_active" id="is_active" value="true" 
+                        {% if editing and product.is_active %}checked{% endif %}
+                        class="w-4 h-4 text-primary focus:ring-primary border-primary rounded">
+                    <label for="is_active" class="text-sm text-slate-900 dark:text-white cursor-pointer">
+                        {% if editing and product.is_active %}Active{% else %}Activate this product{% endif %}
+                    </label>
+                </div>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Description</label>
+                <textarea name="description" id="description" rows="4"
+                    class="w-full rounded-2xl bg-primary/5 border border-primary/10 px-5 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-none"
+                    placeholder="Describe the eyewear features, materials, lens technology, and design...">{% if editing %}{{ product.description }}{% endif %}</textarea>
+            </div>
+        </div>
+
+        <!-- Images -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="thumbnail_image" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Thumbnail Image</label>
+                <div class="relative">
+                    <input type="file" name="thumbnail_image" id="thumbnail_image" accept="image/*"
+                        class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 transition-all cursor-pointer">
+                    {% if editing and product.thumbnail_image %}
+                    <div class="mt-2 text-xs text-slate-500">
+                        Current: {{ product.thumbnail_image.name }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label for="gallery_images" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gallery Images</label>
+                <div class="relative">
+                    <input type="file" name="gallery_images" id="gallery_images" accept="image/*" multiple
+                        class="w-full h-14 rounded-2xl bg-primary/5 border border-primary/10 px-5 text-sm text-slate-900 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary/90 transition-all cursor-pointer">
+                    <div class="mt-2 text-xs text-slate-500">
+                        Select multiple images for gallery
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden product_type field for eyewear -->
+        <input type="hidden" name="product_type" value="EYEWEAR">
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4">
+            <button type="submit"
+                class="w-full sm:flex-1 px-6 py-4 bg-primary text-white font-black rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">upload</span>
+                {% if editing %}
+                Update Eyewear Product
+                {% else %}
+                Publish Eyewear Product
+                {% endif %}
+            </button>
+            <a href="{% url 'product_list' %}"
+                class="w-full sm:w-auto px-8 py-4 text-center text-slate-500 text-sm font-bold hover:text-primary transition-all">Cancel</a>
+        </div>
+    </form>
+
+    <script>
+        // Check if SweetAlert is loaded
+        if (typeof Swal === 'undefined') {
+            console.error('SweetAlert is not loaded!');
+            alert('SweetAlert library not loaded. Please refresh the page.');
+        } else {
+            console.log('SweetAlert is loaded successfully');
+        }
+
+        // Simple form validation and submission
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing eyewear product form...');
+            
+            const form = document.getElementById('product-form');
+            if (form) {
+                console.log('Eyewear product form found, adding submit handler');
+                
+                form.addEventListener('submit', function(e) {
+                    console.log('Eyewear product form submit event triggered');
+                    
+                    // Simple validation
+                    const name = form.querySelector('input[name="name"]').value.trim();
+                    const price = form.querySelector('input[name="price"]').value.trim();
+                    const category = form.querySelector('select[name="category"]').value;
+                    const gender = form.querySelector('select[name="gender"]').value;
+                    
+                    if (!name) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Missing Product Name',
+                            text: 'Please enter a product name.',
+                            confirmButtonColor: '#3b82f6'
+                        });
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    if (!price || parseFloat(price) <= 0) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Invalid Price',
+                            text: 'Please enter a valid price greater than 0.',
+                            confirmButtonColor: '#3b82f6'
+                        });
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    if (!category) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Missing Category',
+                            text: 'Please select a category for the eyewear product.',
+                            confirmButtonColor: '#3b82f6'
+                        });
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    if (!gender) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Missing Gender',
+                            text: 'Please select a gender for the eyewear product.',
+                            confirmButtonColor: '#3b82f6'
+                        });
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    console.log('Eyewear product validation passed, submitting normally');
+                    return true;
+                });
+            } else {
+                console.error('Eyewear product form not found!');
+            }
+        });
+    </script>
+</div>
+{% endblock %}

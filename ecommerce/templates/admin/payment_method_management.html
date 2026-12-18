@@ -1,0 +1,312 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Payment Method Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black">Payment Method Management</h1>
+            <p class="text-slate-500 text-sm mt-1">Manage payment methods and their command templates</p>
+        </div>
+    </header>
+
+    <!-- Messages Display -->
+    {% if messages %}
+    <div class="mb-6">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl mb-3 {% if message.tags %}{{ message.tags }}{% endif %}">
+            {% if message.tags == 'error' %}
+            <div
+                class="flex items-center gap-3 bg-red-50 border border-red-200 p-4 rounded-xl">
+                <span class="material-symbols-outlined text-red-500">error</span>
+                <span class="text-red-700 font-medium">{{ message }}</span>
+            </div>
+            {% elif message.tags == 'success' %}
+            <div
+                class="flex items-center gap-3 bg-green-50 border border-green-200 p-4 rounded-xl">
+                <span class="material-symbols-outlined text-green-500">check_circle</span>
+                <span class="text-green-700 font-medium">{{ message }}</span>
+            </div>
+            {% else %}
+            <div
+                class="flex items-center gap-3 bg-blue-50 border border-blue-200 p-4 rounded-xl">
+                <span class="material-symbols-outlined text-blue-500">info</span>
+                <span class="text-blue-700 font-medium">{{ message }}</span>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="bg-white border border-primary/10 rounded-2xl p-6 mb-8 shadow-sm">
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Payment
+                        Method</label>
+                    <select name="name" required
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white">
+                        <option value="">Select payment method</option>
+                        <option value="ZAAD">ZAAD Mobile Payment</option>
+                        <option value="EDAHAB">EDAHAB Mobile Payment</option>
+                        <option value="CARD">Credit/Debit Card</option>
+                        <option value="BANK">Bank Transfer</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label
+                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Countries</label>
+                    <div
+                        class="space-y-2 max-h-32 overflow-y-auto border border-primary/20 rounded-xl p-3 bg-slate-50/50">
+                        {% for country in countries %}
+                        <label class="flex items-center">
+                            <input type="checkbox" name="countries" value="{{ country.id }}"
+                                class="h-4 w-4 text-primary focus:ring-primary border-primary/20 rounded">
+                            <span class="ml-2 text-sm">{{ country.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simple USSD settings -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">USSD
+                        Code</label>
+                    <input type="text" name="ussd_code"
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                        placeholder="e.g., 880">
+                    <p class="text-xs text-slate-500 mt-1">Main service code. Example: 880.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">SLSH USSD
+                        Code</label>
+                    <input type="text" name="slsh_ussd_code"
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                        placeholder="e.g., 717">
+                    <p class="text-xs text-slate-500 mt-1">SLSH service code. Example: 717.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Merchant
+                        Number</label>
+                    <input type="text" name="merchant_number"
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                        placeholder="e.g., 8197777">
+                    <p class="text-xs text-slate-500 mt-1">Business wallet number. Example: 8197777.</p>
+                </div>
+            </div>
+
+            <!-- Advanced templates (optional) -->
+            <div class="mt-6">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Advanced Command
+                    Templates (Optional)</label>
+
+                <!-- USD Command Template -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">USD Payment
+                        Command</label>
+                    <textarea name="usd_command_template" rows="2"
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                        placeholder="e.g., *880*8197777*{amount}#"></textarea>
+                </div>
+
+                <!-- SLSH Command Template -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">SLSH Payment
+                        Command</label>
+                    <textarea name="slsh_command_template" rows="2"
+                        class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white"
+                        placeholder="e.g., *717#{phone}*{amount}#"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center">
+                <input type="checkbox" name="is_active" {% if payment_method and payment_method.is_active %}checked{% endif %} class="h-4 w-4 text-primary focus:ring-primary border-primary/20 rounded">
+                <label class="ml-2 text-sm text-slate-700">Active</label>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                    class="px-8 py-3 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+                    {% if payment_method %}Update Payment Method{% else %}Add Payment Method{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Current Payment Methods -->
+    <div>
+        <h2 class="text-xl font-bold mb-6">Current Payment Methods</h2>
+        
+        <!-- Mobile Card View -->
+        <div class="lg:hidden space-y-4">
+            {% for method in payment_methods %}
+            <div class="bg-white border border-primary/10 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary font-bold">
+                            {{ method.name }}
+                        </span>
+                        {% if method.is_active %}
+                        <span class="px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-600 font-bold ml-2">
+                            Active
+                        </span>
+                        {% else %}
+                        <span class="px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-600 font-bold ml-2">
+                            Inactive
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="space-y-3 mb-3">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Countries</span>
+                        <div class="flex flex-wrap gap-1 mt-1">
+                            {% for country in method.countries.all %}
+                            <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded font-bold">{{ country.code }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    {% if method.usd_command_template %}
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">USD Template</span>
+                        <code class="block text-[10px] bg-slate-100 px-2 py-1 rounded mt-1">{{ method.usd_command_template }}</code>
+                    </div>
+                    {% endif %}
+                    
+                    {% if method.slsh_command_template %}
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">SLSH Template</span>
+                        <code class="block text-[10px] bg-slate-100 px-2 py-1 rounded mt-1">{{ method.slsh_command_template }}</code>
+                    </div>
+                    {% endif %}
+                    
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Created</span>
+                        <p class="text-sm text-slate-900">{{ method.created_at|date:"Y-m-d H:i" }}</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 pt-3 border-t border-primary/5">
+                    <a href="{% url 'edit_payment_method' method.id %}"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 font-bold rounded-lg hover:bg-blue-200 transition-all">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                        Edit
+                    </a>
+                    <form method="post" action="{% url 'delete_payment_method' method.id %}" class="flex-1">
+                        {% csrf_token %}
+                        <button type="submit" 
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-red-100 text-red-700 font-bold rounded-lg hover:bg-red-200 transition-all">
+                            <span class="material-symbols-outlined text-lg">delete</span>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-16 text-center bg-white border border-primary/10 rounded-2xl">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-2xl text-slate-400">payment</span>
+                </div>
+                <h3 class="text-lg font-medium text-slate-900 mb-2">No Payment Methods Found</h3>
+                <p class="text-slate-500">Start by adding your first payment method above.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Desktop Table View -->
+        <div class="hidden lg:block bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Method</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Countries</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">USD Template</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">SLSH Template
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Created</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for method in payment_methods %}
+                        <tr class="hover:bg-primary/[0.02] transition-colors">
+                            <td class="px-6 py-4">
+                                <span class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary font-bold">
+                                    {{ method.name }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-wrap gap-1">
+                                    {% for country in method.countries.all %}
+                                    <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded font-bold">{{ country.code }}</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if method.usd_command_template %}
+                                <code
+                                    class="text-[10px] bg-slate-100 px-2 py-1 rounded">{{ method.usd_command_template }}</code>
+                                {% else %}
+                                <span class="text-slate-400 text-xs">Default</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if method.slsh_command_template %}
+                                <code
+                                    class="text-[10px] bg-slate-100 px-2 py-1 rounded">{{ method.slsh_command_template }}</code>
+                                {% else %}
+                                <span class="text-slate-400 text-xs">Default</span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if method.is_active %}
+                                <span class="px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-600 font-bold">
+                                    Active
+                                </span>
+                                {% else %}
+                                <span class="px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-600 font-bold">
+                                    Inactive
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-slate-500 text-xs">{{ method.created_at|date:"Y-m-d H:i" }}</td>
+                            <td class="px-6 py-4">
+                                <a href="{% url 'edit_payment_method' method.id %}"
+                                    class="text-primary hover:text-primary/80 font-bold">
+                                    Edit
+                                </a>
+                                <form method="post" action="{% url 'delete_payment_method' method.id %}"
+                                    class="inline ml-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-500 hover:text-red-600 font-bold">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="px-6 py-8 text-center text-slate-400 italic">
+                                No payment methods found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

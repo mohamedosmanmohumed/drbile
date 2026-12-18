@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Country | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: "#2b8dee", backgroundLight: "#f6f7f8", backgroundDark: "#101922" }, fontFamily: { display: ["Inter", "sans-serif"] } } }
+        }
+    </script>
+</head>
+<body class="bg-backgroundLight dark:bg-backgroundDark font-display text-slate-900 dark:text-slate-100 min-h-screen flex">
+    <aside class="w-72 border-r border-primary/10 bg-white dark:bg-slate-900/50 backdrop-blur-xl p-6 hidden lg:flex flex-col gap-8">
+        <div class="flex items-center gap-3 px-2">
+            <h2 class="text-xl font-black tracking-tight">Admin <span class="text-primary italic">Panel</span></h2>
+        </div>
+        <nav class="flex flex-col gap-2">
+            <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-primary/10 hover:text-primary transition-all">
+                <span class="material-symbols-outlined">dashboard</span> Dashboard
+            </a>
+            <a href="{% url 'country_management' %}" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-primary text-white font-bold transition-all">
+                <span class="material-symbols-outlined">public</span> Countries
+            </a>
+            <a href="{% url 'logout_view' %}" class="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-red-500/10 hover:text-red-500 transition-all">
+                <span class="material-symbols-outlined">logout</span> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-12">
+        <header class="mb-12">
+            <div class="flex items-center gap-4 text-sm text-slate-500 mb-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-primary">Dashboard</a>
+                <span>/</span>
+                <a href="{% url 'country_management' %}" class="hover:text-primary">Countries</a>
+                <span>/</span>
+                <span class="text-slate-900 dark:text-white">Delete Country</span>
+            </div>
+            <h1 class="text-3xl font-black">Delete Country</h1>
+            <p class="text-slate-500 text-sm mt-1">Remove country from the system</p>
+        </header>
+
+        <div class="max-w-2xl">
+            <div class="bg-white dark:bg-slate-900/30 border border-red-500/20 rounded-2xl p-8">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-12 h-12 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-red-600 text-xl">warning</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-red-600">Warning: This action cannot be undone</h3>
+                        <p class="text-slate-500 text-sm">Deleting this country will permanently remove it from the system.</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-6 mb-6">
+                    <h4 class="font-bold mb-4">Country Information</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Name</p>
+                            <p class="font-semibold">{{ country.name }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Code</p>
+                            <p class="font-semibold">{{ country.code }}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Status</p>
+                            <span class="px-2 py-1 {% if country.is_active %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %} rounded-lg text-xs font-bold">
+                                {% if country.is_active %}Active{% else %}Inactive{% endif %}
+                            </span>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Created</p>
+                            <p class="font-semibold">{{ country.created_at|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                {% if country.paymentmethod_set.exists %}
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-xl p-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-yellow-600">info</span>
+                        <div>
+                            <p class="text-sm font-medium text-yellow-800 dark:text-yellow-200">Payment Methods Affected</p>
+                            <p class="text-xs text-yellow-700 dark:text-yellow-300">This country is used by {{ country.paymentmethod_set.count }} payment method(s). Removing it may affect payment processing.</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="flex items-center gap-4">
+                        <button type="submit" 
+                                class="px-6 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition-all shadow-lg shadow-red-600/20">
+                            <span class="material-symbols-outlined text-sm mr-2">delete</span>
+                            Delete Country
+                        </button>
+                        <a href="{% url 'country_management' %}" 
+                           class="px-6 py-3 border border-primary/20 rounded-xl font-bold hover:bg-primary/5 transition-all">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,523 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Checkout | Dr. Bile Optical</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8dee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(43, 141, 238, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(43, 141, 238, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-backgroundLight dark:bg-backgroundDark font-display text-slate-900 dark:text-slate-100 antialiased"
+    data-exchange-rate="{{ exchange_rate.rate }}" data-order-id="{% if order %}{{ order.id }}{% else %}0{% endif %}"
+    data-total-amount="{% if order %}{{ order.total_amount }}{% else %}{{ total_price }}{% endif %}">
+    <div class="relative flex min-h-screen flex-col overflow-x-hidden">
+        <header
+            class="sticky top-0 z-50 w-full border-b border-primary/10 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md px-6 md:px-20 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-10">
+                    <a href="{% url 'index' %}" class="flex items-center gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
+                            Dr. Bile <span class="text-primary">Optical</span></h2>
+                    </a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'view_cart' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">shopping_cart</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard_redirect' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">person</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login_view' %}"
+                        class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                        <span class="material-symbols-outlined">login</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 px-4 py-12 md:px-20">
+            <div class="max-w-4xl mx-auto">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-black text-slate-900">Guest Checkout</h1>
+                    <p class="text-slate-500 text-sm mt-1">Complete your order details below.</p>
+                </div>
+
+                <form method="post" id="checkout-form" class="space-y-8">
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{% if order %}{{ order.id }}{% else %}0{% endif %}">
+
+                    <!-- Customer Information -->
+                    <div class="glass-card p-8 rounded-3xl border-primary/10">
+                        <h2 class="text-xl font-bold text-slate-900 mb-6">Customer Information</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Full
+                                    Name *</label>
+                                <input type="text" name="fullname" required
+                                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phone
+                                    *</label>
+                                <input type="tel" name="phone" id="phone-input" required
+                                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Email
+                                    *</label>
+                                <input type="email" name="email" required
+                                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Country
+                                    *</label>
+                                <select name="country" id="country-select" required
+                                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                                    <option value="">Select a country</option>
+                                    {% for country in countries %}
+                                    <option value="{{ country.id }}" data-code="{{ country.code }}">{{ country.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Region/State</label>
+                                <input type="text" name="region"
+                                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label
+                                    class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Address
+                                    *</label>
+                                <textarea name="address" required rows="3"
+                                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="glass-card p-8 rounded-3xl border-primary/10">
+                        <h2 class="text-xl font-bold text-slate-900 mb-6">Order Summary</h2>
+                        <div class="space-y-4">
+                            {% for item in order_items_with_totals %}
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="font-semibold text-slate-900">
+                                        {% if item.product %}
+                                            {{ item.product.name }}
+                                        {% elif item.accessory %}
+                                            {{ item.accessory.name }}
+                                        {% else %}
+                                            Item #{{ item.id }}
+                                        {% endif %}
+                                    </p>
+                                    <div class="text-sm text-slate-500">
+                                        <span>Qty: {{ item.quantity }} × ${{ item.price }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <p class="font-bold text-slate-900">${{ item.calculated_total }}</p>
+                                    {% if item.product and item.product.thumbnail_image %}
+                                    <img src="{{ item.product.thumbnail_image.url }}" alt="{{ item.product.name }}" 
+                                         class="w-12 h-12 object-cover rounded-lg border border-primary/10">
+                                    {% elif item.accessory and item.accessory.thumbnail_image %}
+                                    <img src="{{ item.accessory.thumbnail_image.url }}" alt="{{ item.accessory.name }}" 
+                                         class="w-12 h-12 object-cover rounded-lg border border-primary/10">
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <div class="border-t pt-4">
+                                <div class="flex justify-between items-center text-lg font-bold">
+                                    <span class="text-slate-900">Total (USD)</span>
+                                    <span id="total-usd" class="text-slate-900">${{ total_price }}</span>
+                                </div>
+                                <div id="converted-total"
+                                    class="flex justify-between items-center text-lg font-bold mt-2 hidden">
+                                    <span class="text-slate-900">Total (SLSH)</span>
+                                    <span id="total-slsh" class="text-slate-900"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="glass-card p-8 rounded-3xl border-primary/10" id="payment-section">
+                        <h2 class="text-xl font-bold text-slate-900 mb-6">Payment Method</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="payment-methods">
+                            <p class="text-slate-500 text-sm">Please select a country to see available payment methods.</p>
+                        </div>
+
+                        <!-- Currency Selection -->
+                        <div class="mt-6 p-4 bg-slate-50 rounded-xl">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Choose
+                                Your Payment Currency</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <label class="relative cursor-pointer">
+                                    <input type="radio" name="currency" value="USD" checked class="peer sr-only"
+                                        onchange="updateCurrencySelection()">
+                                    <div
+                                        class="p-4 border-2 rounded-xl text-center transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary border-primary/20 hover:border-primary/40 bg-white">
+                                        <div class="text-2xl mb-2">$</div>
+                                        <p class="font-semibold text-slate-900">US Dollar</p>
+                                        <p class="text-sm text-slate-500">Pay in USD</p>
+                                    </div>
+                                </label>
+                                <label class="relative cursor-pointer" id="slsh-option">
+                                    <input type="radio" name="currency" value="SLSH" class="peer sr-only"
+                                        onchange="updateCurrencySelection()">
+                                    <div
+                                        class="p-4 border-2 rounded-xl text-center transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary border-primary/20 hover:border-primary/40 bg-white">
+                                        <div class="text-2xl mb-2">Sh</div>
+                                        <p class="font-semibold text-slate-900">Somali Shilling</p>
+                                        <p class="text-sm text-slate-500">Pay in SLSH</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Command Display -->
+                    <div class="glass-card p-8 rounded-3xl border-primary/10 hidden" id="phone-command-section">
+                        <h2 class="text-xl font-bold text-slate-900 mb-6">Payment Instructions</h2>
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-4">
+                            <p class="text-sm text-slate-700 mb-3">Follow these steps to complete your payment:</p>
+                            <ol class="text-sm text-slate-600 space-y-2 mb-4">
+                                <li>1. Copy USSD command below or click "Auto Dial"</li>
+                                <li>2. Dial the command on your phone</li>
+                                <li>3. Follow the prompts to complete payment</li>
+                                <li>4. Your order will be confirmed automatically</li>
+                            </ol>
+                            <div class="bg-white border border-slate-200 rounded-lg p-3 font-mono text-sm">
+                                <span id="ussd-command">*123#</span>
+                            </div>
+                            <div class="flex gap-3 mt-4">
+                                <button type="button" onclick="copyCommand()"
+                                    class="flex-1 bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">content_copy</span>
+                                    Copy Command
+                                </button>
+                                <button type="button" onclick="dialCommand()"
+                                    class="flex-1 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors flex items-center justify-center gap-2">
+                                    <span class="material-symbols-outlined text-sm">call</span>
+                                    Auto Dial
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex justify-center">
+                        <button type="submit"
+                            class="px-12 py-4 bg-primary text-white font-black rounded-2xl hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+                            Complete Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <footer class="bg-slate-50 dark:bg-background-dark border-t border-primary/10 px-6 md:px-20 py-12">
+            <div class="max-w-7xl mx-auto text-center">
+                <p class="text-slate-600 text-xs"> 2026 Dr. Bile Optical. All rights reserved.</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Default to light mode
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+
+        let exchangeRate = null;
+        let paymentMethods = {};
+
+        // Load payment methods when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            loadPaymentMethods();
+            loadExchangeRate();
+        });
+
+        function loadPaymentMethods() {
+            fetch('/api/payment-methods/')
+                .then(response => response.json())
+                .then(data => {
+                    paymentMethods = data;
+                    updatePaymentMethodsDisplay();
+                });
+        }
+
+        function loadExchangeRate() {
+            fetch('/api/exchange-rate/')
+                .then(response => {
+                    if (!response.ok) throw new Error('API error');
+                    return response.json();
+                })
+                .then(data => {
+                    exchangeRate = data.rate;
+                    updateCurrencyDisplay();
+                    updateConvertedAmount();
+                })
+                .catch(err => console.error('Exchange rate error:', err));
+        }
+
+        function updatePaymentMethodsDisplay() {
+            const countrySelect = document.getElementById('country-select');
+            const paymentMethodsDiv = document.getElementById('payment-methods');
+            const selectedCountry = countrySelect.value;
+
+            // If no country is selected, just show ALL active payment methods
+            let availableMethods;
+            if (!selectedCountry) {
+                availableMethods = paymentMethods;
+            } else {
+                // Try to filter by country
+                const countryId = parseInt(selectedCountry);
+                const countryPaymentMethods = paymentMethods.filter(pm =>
+                    (pm.countries || []).includes(countryId)
+                );
+
+                // If nothing is linked to this country in admin, fall back to ALL methods
+                availableMethods = countryPaymentMethods.length > 0 ? countryPaymentMethods : paymentMethods;
+            }
+
+            if (!availableMethods || availableMethods.length === 0) {
+                paymentMethodsDiv.innerHTML = '<p class="text-slate-500">No payment methods are configured yet. Please ask admin to add Zaad / Edahab in Payment Methods.</p>';
+                return;
+            }
+
+            paymentMethodsDiv.innerHTML = availableMethods.map((pm, index) => `
+                <label class="relative cursor-pointer">
+                    <input type="radio" name="payment_method" value="${pm.id}" class="peer sr-only" ${index === 0 ? 'checked' : ''} 
+                        onchange="updatePhoneCommand('${pm.usd_command_template}', '${pm.slsh_command_template}', '${pm.name}')">
+                    <div class="p-4 border-2 rounded-xl text-center transition-all peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary border-primary/20 hover:border-primary/40 bg-white">
+                        <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center mx-auto mb-2 peer-checked:bg-primary/20">
+                            <span class="material-symbols-outlined text-slate-600 text-sm peer-checked:text-primary">payments</span>
+                        </div>
+                        <p class="font-semibold text-sm text-slate-900">${pm.name}</p>
+                    </div>
+                </label>
+            `).join('');
+
+            // Initialize command for the first method if present
+            if (availableMethods.length > 0) {
+                const first = availableMethods[0];
+                updatePhoneCommand(first.usd_command_template, first.slsh_command_template, first.name);
+            }
+        }
+
+        function updateCurrencyDisplay() {
+            const countrySelect = document.getElementById('country-select');
+            const selectedOption = countrySelect.options[countrySelect.selectedIndex];
+            const countryCode = selectedOption ? selectedOption.dataset.code : null;
+
+            const slshOption = document.getElementById('slsh-option');
+            const convertedTotal = document.getElementById('converted-total');
+
+            // Always show both currency options
+            slshOption.style.display = 'block';
+            convertedTotal.classList.remove('hidden');
+            updateConvertedAmount();
+        }
+
+        function updateCurrencySelection() {
+            const selectedCurrency = document.querySelector('input[name="currency"]:checked').value;
+            const totalUsdElement = document.getElementById('total-usd');
+            const convertedTotalElement = document.getElementById('converted-total');
+
+            if (selectedCurrency === 'SLSH') {
+                // Show SLSH total, hide USD total
+                totalUsdElement.parentElement.classList.add('hidden');
+                convertedTotalElement.classList.remove('hidden');
+                updateConvertedAmount();
+            } else {
+                // Show USD total, hide SLSH total
+                totalUsdElement.parentElement.classList.remove('hidden');
+                convertedTotalElement.classList.add('hidden');
+            }
+        }
+
+        function updateConvertedAmount() {
+            if (!exchangeRate) return;
+
+            // Get total amount from data attributes
+            const body = document.body;
+            const totalUsd = parseFloat(body.dataset.totalAmount);
+            const totalSlsh = Math.round(totalUsd * exchangeRate);
+            const roundedSlsh = Math.round(totalSlsh / 1000) * 1000;
+            const formattedSlsh = roundedSlsh.toLocaleString();
+            document.getElementById('total-slsh').textContent = 'SLSH ' + formattedSlsh;
+        }
+
+        function updatePhoneCommand(usdTemplate, slshTemplate, paymentMethod) {
+            const currency = document.querySelector('input[name="currency"]:checked').value;
+            const body = document.body;
+            const totalUsd = parseFloat(body.dataset.totalAmount);
+            const phoneNumber = document.getElementById('phone-input').value;
+
+            // Debug: Log the values
+            console.log('Checkout - Update Phone Command:');
+            console.log('Currency:', currency);
+            console.log('Total USD from cart.get_total_price():', totalUsd);
+            console.log('Phone Number:', phoneNumber);
+            console.log('Exchange Rate:', exchangeRate);
+
+            let amount, template;
+
+            if (currency === 'SLSH') {
+                const totalSlsh = Math.round(totalUsd * exchangeRate);
+                amount = Math.round(totalSlsh / 1000) * 1000;
+                template = slshTemplate;
+                console.log('SLSH Calculation:');
+                console.log('Total SLSH (raw):', totalSlsh);
+                console.log('Total SLSH (rounded):', amount);
+            } else {
+                // USD amount formatting:
+                // Always round UP to whole dollars (49.99 -> 50) and remove decimals.
+                const roundedAmount = Math.ceil(totalUsd);
+                amount = parseInt(roundedAmount).toString();
+                template = usdTemplate;
+                console.log('USD Amount (formatted):', amount);
+            }
+
+            // Always start from the raw template so we at least
+            // show the admin-configured command, even if the phone
+            // number has not been entered yet.
+            let command = template || '';
+
+            // Replace amount placeholder even if admin typed it without braces
+            if (amount !== undefined && amount !== null && amount !== '') {
+                command = command
+                    .replace('{amount}', amount)
+                    .replace('(amount}', amount)
+                    .replace('amount', amount);
+            }
+
+            // Replace phone / currency placeholders (support both with and without braces)
+            if (phoneNumber) {
+                command = command
+                    .replace('{phone}', phoneNumber)
+                    .replace('phone', phoneNumber);
+            }
+
+            if (currency) {
+                command = command
+                    .replace('{currency}', currency)
+                    .replace('currency', currency);
+            }
+
+            console.log('Template:', template);
+            console.log('Final Command:', command);
+
+            document.getElementById('ussd-command').textContent = command;
+            document.getElementById('phone-command-section').classList.remove('hidden');
+        }
+
+        function copyCommand() {
+            const command = document.getElementById('ussd-command').textContent;
+            navigator.clipboard.writeText(command).then(() => {
+                alert('Command copied to clipboard!');
+            });
+        }
+
+        function dialCommand() {
+            const command = document.getElementById('ussd-command').textContent;
+            window.location.href = `tel:${command}`;
+        }
+
+        // Update display when country changes
+        document.getElementById('country-select').addEventListener('change', function () {
+            updatePaymentMethodsDisplay();
+            updateCurrencyDisplay();
+        });
+
+        // Update command when phone number changes
+        document.getElementById('phone-input').addEventListener('input', function () {
+            const selectedPaymentMethod = document.querySelector('input[name="payment_method"]:checked');
+            if (selectedPaymentMethod) {
+                const methodId = selectedPaymentMethod.value;
+                const method = paymentMethods.find(pm => pm.id == methodId);
+                if (method) {
+                    updatePhoneCommand(method.usd_command_template, method.slsh_command_template, method.name);
+                }
+            }
+        });
+
+        // Update command when currency changes
+        document.querySelectorAll('input[name="currency"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                const selectedPaymentMethod = document.querySelector('input[name="payment_method"]:checked');
+                if (selectedPaymentMethod) {
+                    const methodId = selectedPaymentMethod.value;
+                    const method = paymentMethods.find(pm => pm.id == methodId);
+                    if (method) {
+                        updatePhoneCommand(method.usd_command_template, method.slsh_command_template, method.name);
+                    }
+                }
+                updateCurrencySelection();
+            });
+        });
+
+        // Update converted amount when currency changes
+        document.querySelectorAll('input[name="currency"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                updateCurrencySelection();
+            });
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            updateCurrencyDisplay();
+            updateCurrencySelection();
+            // Initialize payment methods display based on selected country (if any)
+            updatePaymentMethodsDisplay();
+        });
+    </script>
+</body>
+
+</html>

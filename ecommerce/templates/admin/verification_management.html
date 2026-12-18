@@ -1,0 +1,356 @@
+{% extends 'ecommerce/admin_dashboard.html' %}
+{% load static %}
+
+{% block title %}Order Verification Management{% endblock %}
+
+{% block main_content %}
+<div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-12">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900">Order Verification Management</h1>
+            <p class="text-slate-500 text-sm mt-1">Verify customer orders and mark products as sold</p>
+        </div>
+        <div class="flex gap-4">
+            <a href="{% url 'order_search' %}"
+                class="inline-flex items-center gap-2 px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all">
+                <span class="material-symbols-outlined">search</span>
+                Search All Orders
+            </a>
+        </div>
+    </header>
+
+    <div class="bg-white border border-primary/10 rounded-2xl p-6 mb-8 shadow-sm">
+        <!-- Search Section -->
+        <div class="mb-6">
+            <form method="get" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Search Orders</label>
+                        <input type="text" name="search" value="{{ request.GET.search }}" 
+                               placeholder="Order ID or Customer Name/Email/Phone" 
+                               class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full px-6 py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+                            <span class="material-symbols-outlined text-sm mr-2">search</span>
+                            Search
+                        </button>
+                    </div>
+                    <div class="flex items-end">
+                        <a href="{% url 'verification_management' %}" 
+                           class="w-full px-6 py-3 border border-slate-200 text-slate-500 font-bold rounded-xl hover:bg-slate-50 transition-all text-center">
+                            <span class="material-symbols-outlined text-sm mr-2">clear</span>
+                            Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if verification %}
+        <form method="post" action="{% url 'verify_order' verification.id %}" class="space-y-6">
+            {% csrf_token %}
+            <input type="hidden" name="verification_id" value="{{ verification.id }}">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Order
+                        Number</label>
+                    <div
+                        class="px-4 py-3 border border-primary/20 rounded-xl bg-slate-50 font-bold text-slate-900">
+                        {{ verification.order.order_number }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Customer</label>
+                    <div
+                        class="px-4 py-3 border border-primary/20 rounded-xl bg-slate-50 text-slate-900">
+                        {% if verification.order.guest_fullname %}
+                        {{ verification.order.guest_fullname }}<br>
+                        <span class="text-xs text-slate-500">{{ verification.order.guest_email }}</span>
+                        {% elif verification.order.user %}
+                        {{ verification.order.user.username }}<br>
+                        <span class="text-xs text-slate-500">{{ verification.order.user.email }}</span>
+                        {% else %}
+                        Guest
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ordered Products and Accessories -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">Ordered Items</label>
+                <div class="space-y-3">
+                    {% for item in verification.order.items.all %}
+                    <div class="border border-primary/10 rounded-xl p-4 bg-slate-50">
+                        <div class="flex items-start justify-between">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2">
+                                    {% if item.product %}
+                                        <span class="material-symbols-outlined text-primary text-sm">visibility</span>
+                                        <span class="font-bold text-slate-900">{{ item.product.name }}</span>
+                                        <span class="px-2 py-1 text-[10px] rounded-full bg-blue-500/10 text-blue-600 font-bold">Eyewear</span>
+                                    {% elif item.accessory %}
+                                        <span class="material-symbols-outlined text-primary text-sm">settings</span>
+                                        <span class="font-bold text-slate-900">{{ item.accessory.name }}</span>
+                                        <span class="px-2 py-1 text-[10px] rounded-full bg-green-500/10 text-green-600 font-bold">Accessory</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                                    <div>
+                                        <span class="text-slate-500">Quantity:</span>
+                                        <span class="font-bold text-slate-900 ml-2">{{ item.quantity }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500">Unit Price:</span>
+                                        <span class="font-bold text-slate-900 ml-2">${{ item.price }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500">Total:</span>
+                                        <span class="font-bold text-primary ml-2">${{ item.get_total_price }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500">Vendor:</span>
+                                        <span class="font-bold text-slate-900 ml-2">
+                                            {% if item.product %}
+                                                {{ item.product.vendor.username }}
+                                            {% elif item.accessory %}
+                                                {{ item.accessory.vendor.username }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                {% if item.product %}
+                                    <div class="mt-3 text-sm">
+                                        <span class="text-slate-500">Category:</span>
+                                        <span class="font-medium text-slate-700 ml-2">{{ item.product.category.name }}</span>
+                                        <span class="text-slate-500 ml-4">Gender:</span>
+                                        <span class="font-medium text-slate-700 ml-2">{{ item.product.get_gender_display }}</span>
+                                    </div>
+                                {% elif item.accessory %}
+                                    <div class="mt-3 text-sm">
+                                        <span class="text-slate-500">Type:</span>
+                                        <span class="font-medium text-slate-700 ml-2">{{ item.accessory.get_accessory_type_display_label }}</span>
+                                        <span class="text-slate-500 ml-4">Compatibility:</span>
+                                        <span class="font-medium text-slate-700 ml-2">{{ item.accessory.get_compatibility_display }}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-8 text-slate-400 italic">
+                        No items found in this order.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Contact Phone</label>
+                    <div class="px-4 py-3 border border-primary/20 rounded-xl bg-slate-50 text-slate-900">
+                        {{ verification.order.contact_phone|default:"Not provided" }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Shipping Address</label>
+                    <div class="px-4 py-3 border border-primary/20 rounded-xl bg-slate-50 text-slate-900">
+                        {{ verification.order.shipping_address }}
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Verification
+                    Status</label>
+                <select name="is_verified" required
+                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">
+                    <option value="False" {% if not verification.is_verified %}selected{% endif %}>Pending</option>
+                    <option value="True" {% if verification.is_verified %}selected{% endif %}>Verified</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Notes</label>
+                <textarea name="notes" rows="4" placeholder="Add any verification notes here..."
+                    class="w-full px-4 py-3 border border-primary/20 rounded-xl focus:outline-none focus:border-primary bg-white text-slate-900">{{ verification.notes|default:'' }}</textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-end gap-4">
+                <a href="{% url 'verification_management' %}"
+                    class="px-8 py-3 border border-slate-200 text-slate-500 font-bold rounded-2xl hover:bg-slate-50 transition-all text-center">Cancel</a>
+                <button type="submit" name="action" value="verify"
+                    class="px-8 py-3 bg-primary text-white font-bold rounded-2xl hover:bg-primary/90 transition-all shadow-xl shadow-primary/20">
+                    Verify & Notify Vendors
+                </button>
+                <button type="submit" name="action" value="reject"
+                    class="px-8 py-3 bg-red-500 text-white font-bold rounded-2xl hover:bg-red-600 transition-all shadow-xl shadow-red-500/20">
+                    Reject Order
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <div class="py-12 text-center">
+            <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-primary text-3xl">touch_app</span>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900">Select an Order to Verify</h3>
+            <p class="text-slate-500 text-sm">Click "Verify Order" in the table below to load the verification form.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pending Verifications -->
+    <div>
+        <h2 class="text-xl font-bold mb-6 text-slate-900">Pending Verifications</h2>
+        
+        <!-- Mobile Card View -->
+        <div class="lg:hidden space-y-4">
+            {% for v in pending_verifications %}
+            <div class="bg-white border border-primary/10 rounded-2xl p-4 shadow-sm {% if verification.id == v.id %}bg-primary/[0.05]{% endif %}">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="font-black text-primary text-lg">#{{ v.order.order_number }}</h3>
+                        <p class="text-sm text-slate-900">
+                            {% if v.order.guest_fullname %}
+                            {{ v.order.guest_fullname }}
+                            {% elif v.order.user %}
+                            {{ v.order.user.username }}
+                            {% else %}
+                            Guest
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if v.order.status == 'VERIFIED' %}
+                    <span class="px-2 py-1 text-[10px] rounded-full bg-green-500/10 text-green-600 font-bold uppercase tracking-wider">
+                        Verified
+                    </span>
+                    {% elif v.order.status == 'COMPLETED' %}
+                    <span class="px-2 py-1 text-[10px] rounded-full bg-blue-500/10 text-blue-600 font-bold uppercase tracking-wider">
+                        Completed
+                    </span>
+                    {% else %}
+                    <span class="px-2 py-1 text-[10px] rounded-full bg-yellow-500/10 text-yellow-600 font-bold uppercase tracking-wider">
+                        Pending
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="space-y-2 mb-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Total Amount</span>
+                        <span class="font-black text-primary">{{ v.order.get_display_amount }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-400 uppercase tracking-wider">Created</span>
+                        <span class="text-sm text-slate-900">{{ v.created_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 pt-3 border-t border-primary/5">
+                    <a href="{% url 'order_detail' v.order.id %}"
+                       class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 bg-slate-100 text-xs font-bold rounded-xl hover:bg-slate-200 transition-all"
+                       target="_blank">
+                        <span class="material-symbols-outlined text-[14px]">visibility</span>
+                        View
+                    </a>
+                    <a href="?select={{ v.id }}"
+                       class="flex-1 inline-flex items-center justify-center gap-1 px-4 py-2 {% if verification.id == v.id %}bg-primary text-white{% else %}bg-primary/10 text-primary{% endif %} text-xs font-bold rounded-xl hover:bg-primary hover:text-white transition-all shadow-sm">
+                        <span class="material-symbols-outlined text-[14px]">edit_note</span>
+                        Verify
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="py-16 text-center bg-white border border-primary/10 rounded-2xl">
+                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-2xl text-slate-400">fact_check</span>
+                </div>
+                <h3 class="text-lg font-medium text-slate-900 mb-2">No Pending Verifications</h3>
+                <p class="text-slate-500">All orders have been processed.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Desktop Table View -->
+        <div class="hidden lg:block bg-white border border-primary/10 rounded-2xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-slate-50/50 border-b border-primary/5">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Order Number</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Customer</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Total Amount
+                            </th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Status</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">Created</th>
+                            <th class="px-6 py-4 text-right text-xs font-bold uppercase text-slate-500">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-primary/5">
+                        {% for v in pending_verifications %}
+                        <tr
+                            class="hover:bg-primary/[0.02] transition-colors {% if verification.id == v.id %}bg-primary/[0.05]{% endif %}">
+                            <td class="px-6 py-4 font-black text-primary text-sm">#{{ v.order.order_number }}</td>
+                            <td class="px-6 py-4 text-sm text-slate-900">
+                                {% if v.order.guest_fullname %}
+                                {{ v.order.guest_fullname }}
+                                {% elif v.order.user %}
+                                {{ v.order.user.username }}
+                                {% else %}
+                                Guest
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 font-black text-primary text-right text-sm">{{ v.order.get_display_amount }}</td>
+                            <td class="px-6 py-4">
+                                {% if v.order.status == 'VERIFIED' %}
+                                <span
+                                    class="px-2 py-1 text-[10px] rounded-full bg-green-500/10 text-green-600 font-bold uppercase tracking-wider">
+                                    Verified
+                                </span>
+                                {% elif v.order.status == 'COMPLETED' %}
+                                <span
+                                    class="px-2 py-1 text-[10px] rounded-full bg-blue-500/10 text-blue-600 font-bold uppercase tracking-wider">
+                                    Completed
+                                </span>
+                                {% else %}
+                                <span
+                                    class="px-2 py-1 text-[10px] rounded-full bg-yellow-500/10 text-yellow-600 font-bold uppercase tracking-wider">
+                                    Pending
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4 text-xs text-slate-500">{{ v.created_at|date:"M d, Y H:i" }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{% url 'order_detail' v.order.id %}"
+                                       class="inline-flex items-center gap-1 px-3 py-2 bg-slate-100 text-xs font-bold rounded-xl hover:bg-slate-200 transition-all"
+                                       target="_blank">
+                                        <span class="material-symbols-outlined text-[14px]">visibility</span>
+                                        View
+                                    </a>
+                                    <a href="?select={{ v.id }}"
+                                       class="inline-flex items-center gap-1 px-4 py-2 {% if verification.id == v.id %}bg-primary text-white{% else %}bg-primary/10 text-primary{% endif %} text-xs font-bold rounded-xl hover:bg-primary hover:text-white transition-all shadow-sm">
+                                        <span class="material-symbols-outlined text-[14px]">edit_note</span>
+                                        Verify
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-slate-400 italic">No pending verifications
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

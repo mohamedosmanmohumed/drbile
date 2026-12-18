@@ -1,0 +1,129 @@
+{% extends "medical/base.html" %}
+
+{% block title %}Optical Reports{% endblock %}
+
+{% block content %}
+<div class="px-6 md:px-20 py-12">
+    <div class="max-w-6xl mx-auto">
+        <div class="bg-white rounded-xl shadow-lg border border-gray-200 p-8">
+            <div class="mb-8">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="material-symbols-outlined text-blue-600 text-2xl">visibility</span>
+                            <h1 class="text-3xl font-bold text-gray-900">Optical Reports</h1>
+                        </div>
+                        <p class="text-gray-600">View and manage customer prescription reports</p>
+                    </div>
+                    <a href="{% url 'create_optical_report' %}" 
+                       class="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined">add</span>
+                        New Report
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mb-6">
+                <form method="GET" class="flex gap-2">
+                    <input type="text" name="search" placeholder="Search by name or phone..." 
+                           value="{{ request.GET.search }}"
+                           class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <button type="submit" 
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                        <span class="material-symbols-outlined">search</span>
+                    </button>
+                </form>
+            </div>
+
+            {% if reports %}
+                <div class="overflow-x-auto rounded-lg border border-gray-200">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-blue-600 text-white">
+                                <th class="px-6 py-4 text-left text-sm font-medium">Customer</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium">Phone</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium">OD Prescription</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium">OS Prescription</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium">PD</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            {% for report in reports %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4">
+                                    <div class="font-medium text-gray-900">{{ report.full_name }}</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-gray-600">{{ report.phone_number }}</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-mono text-sm text-gray-900">
+                                        {{ report.od_sphere }}
+                                        {% if report.od_cylinder %}
+                                            / {{ report.od_cylinder }}
+                                            {% if report.od_axis %}×{{ report.od_axis }}{% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-mono text-sm text-gray-900">
+                                        {{ report.os_sphere }}
+                                        {% if report.os_cylinder %}
+                                            / {{ report.os_cylinder }}
+                                            {% if report.os_axis %}×{{ report.os_axis }}{% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="font-mono text-sm text-gray-900">{{ report.pupillary_distance }}mm</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-600">
+                                        {{ report.date_created|date:"M d, Y" }}
+                                        <div class="text-xs text-gray-500">{{ report.date_created|time:"g:i A" }}</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-6 flex items-center justify-between">
+                    <div class="text-sm text-gray-600">
+                        Showing {{ reports.count }} report{{ reports.count|pluralize }}
+                    </div>
+                    {% if request.GET.search %}
+                    <div class="text-sm text-blue-600">
+                        Search results for: "{{ request.GET.search }}"
+                    </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <div class="mb-4">
+                        <span class="material-symbols-outlined text-6xl text-gray-300">
+                            visibility_off
+                        </span>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">No Reports Found</h3>
+                    <p class="text-gray-600 mb-6">
+                        {% if request.GET.search %}
+                            No reports found matching "{{ request.GET.search }}"
+                        {% else %}
+                            Start by creating your first optical report.
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'create_optical_report' %}" 
+                       class="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors inline-flex items-center gap-2">
+                        <span class="material-symbols-outlined">add</span>
+                        Create First Report
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

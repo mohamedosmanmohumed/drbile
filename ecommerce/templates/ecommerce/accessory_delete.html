@@ -1,0 +1,86 @@
+{% extends 'ecommerce/vendor_dashboard.html' %}
+{% load static %}
+
+{% block title %}Delete Accessory | Dr. Bile Optical{% endblock %}
+
+{% block main_content %}
+<div class="max-w-3xl mx-auto space-y-8 pb-12">
+    <header class="mb-8">
+        <nav class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+            <a href="{% url 'vendor_dashboard' %}" class="hover:text-primary">Dashboard</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <a href="{% url 'product_list' %}" class="hover:text-primary">Products</a>
+            <span class="material-symbols-outlined text-[10px]">chevron_right</span>
+            <span class="text-primary">Delete Accessory</span>
+        </nav>
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white">Delete <span
+                class="text-primary italic">Accessory</span></h1>
+        <p class="text-slate-500 text-sm mt-1">Remove this accessory from your catalog</p>
+    </header>
+
+    <!-- Warning Card -->
+    <div class="bg-red-50 dark:bg-red-900/20 border-2 border-red-200 dark:border-red-800 rounded-3xl p-6 md:p-8">
+        <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-red-600 dark:text-red-400 text-2xl">warning</span>
+            </div>
+            <div class="flex-1">
+                <h2 class="text-xl font-bold text-red-900 dark:text-red-100 mb-2">Delete Accessory Permanently?</h2>
+                <p class="text-red-700 dark:text-red-300 mb-4">
+                    Are you sure you want to delete "<strong>{{ accessory.name }}</strong>"? This action cannot be undone and will permanently remove:
+                </p>
+                <ul class="list-disc list-inside text-red-700 dark:text-red-300 space-y-1 mb-4">
+                    <li>The accessory and all its information</li>
+                    <li>All associated images and media</li>
+                    <li>Any inventory records</li>
+                    <li>Customer cart items containing this accessory</li>
+                </ul>
+                <p class="text-sm text-red-600 dark:text-red-400 italic">
+                    This is a permanent action. Please consider carefully before proceeding.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessory Details -->
+    <div class="bg-white dark:bg-slate-900/30 border border-primary/10 rounded-3xl p-6 md:p-8 shadow-sm">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Accessory Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Name</span>
+                <p class="text-slate-900 dark:text-white font-semibold mt-1">{{ accessory.name }}</p>
+            </div>
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Price</span>
+                <p class="text-slate-900 dark:text-white font-semibold mt-1">${{ accessory.price }}</p>
+            </div>
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Type</span>
+                <p class="text-slate-900 dark:text-white font-semibold mt-1">{{ accessory.get_accessory_type_display }}</p>
+            </div>
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Stock</span>
+                <p class="text-slate-900 dark:text-white font-semibold mt-1">{{ accessory.stock_quantity }} units</p>
+            </div>
+            <div class="md:col-span-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Description</span>
+                <p class="text-slate-900 dark:text-white mt-1">{{ accessory.description|default:"No description available." }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <form method="post" class="flex flex-col sm:flex-row gap-4">
+        {% csrf_token %}
+        <a href="{% url 'product_list' %}"
+            class="w-full sm:w-auto px-8 py-4 text-center text-slate-500 text-sm font-bold hover:text-primary transition-all">
+            Cancel
+        </a>
+        <button type="submit"
+            class="w-full sm:flex-1 px-6 py-4 bg-red-600 text-white font-black rounded-xl hover:bg-red-700 transition-all shadow-lg shadow-red-600/20 flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">delete_forever</span>
+            Delete Accessory Permanently
+        </button>
+    </form>
+</div>
+{% endblock %}
